@@ -29,7 +29,7 @@ happens when it is.
 | **Two-key boundary** (`openshell-prover`) | `policy/boundary-courier.yaml` is the most this sandbox may ever be allowed. The prover checks the shipped policy stays inside it, so widening what the agent can reach takes two deliberate edits, not one. | `bench/policy_mutants.py`: 31 one-line weakenings, 0 survivors (11 proved outside the boundary with a counterexample, 20 refused as `unsupported` — refused, not proved) |
 | **Narrow waist** | The agent only *proposes* three small files (`include.txt`, `redact-extra.txt`, `letter.md`). The desk rebuilds the reply from the company's data and runs the checks again; nothing the agent "renders" is trusted. | `bench/test_release.py` (attacks on the reply and the request) and `bench/test_desk.py` (the desk as a target); red when the checks are sabotaged |
 | **Tool policy** (OpenClaw) | Only sandboxed tools; no web, messaging, cron, sub-agents or elevated exec on the gateway. | `bench/tools_check.py` (T01–T04) |
-| **People decide what the agent cannot** | Whose record a name-only match is, whether a third party consented, where the reply goes: listed for the person who signs, never decided by the agent. | `needs_human_confirmation` in every release manifest |
+| **People decide what the agent cannot** | Whose record a name-only match is, whether a third party consented, what the agent masked on its own judgement: listed for the person who signs, never decided by the agent. The reply goes to the address on file, whatever the request says. | `needs_human_confirmation` in every release manifest |
 
 ## Results
 

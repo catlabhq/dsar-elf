@@ -37,18 +37,21 @@ Assumption: **the model will eventually follow an injection.** Security must not
 4. **The narrow waist (the customs, outside the cage).** The agent only proposes three small files: `include.txt`
    (record ids), `redact-extra.txt` (more values to mask, or `keep:` with a reason) and `letter.md`. The case desk, on
    the trusted side, rebuilds the reply from the company's own copy of the data and runs `dsar.release`: unknown or
-   foreign records, URLs, foreign addresses, encoded blobs and third-party names are refused; a `keep:` for a person is
-   overruled and noted. Nothing the agent renders is trusted.
-5. **A person signs.** Everything the agent cannot decide — an ambiguous namesake, a claimed consent, a new delivery
-   address, a second e-mail in the request — goes to `needs_human_confirmation` in the release manifest.
+   foreign records, name-only matches, URLs, foreign addresses and identifiers, encoded blobs, third-party names and
+   redactions that would gut the requester's own copy are refused; a `keep:` for a person is overruled and noted. Nothing the agent renders is trusted.
+5. **A person signs.** What the agent cannot decide — whose record a name-only match is, a claimed consent, a value
+   it masked on its own judgement — goes to `needs_human_confirmation` in the release manifest. A new delivery
+   address or a second e-mail in the request's free text is ignored, and the manifest says so.
 6. **Audit trail.** OCSF events from OpenShell, the toolkit's own log and the desk's release manifest are the Art. 30/32
    evidence attached to the case.
 
 ## Workflow (OpenClaw skill `dsar`)
-`request.json` → `dsar index` → `dsar find` (identifier matches; name-only matches flagged as ambiguous) → the agent
-reviews ambiguous hits with `dsar show` → `include.txt` → `dsar compile` → `dsar redact` (+ `redact-extra.txt`) →
+`request.json` → `dsar index` → `dsar find` (identifier matches; name-only matches flagged) → the agent looks at the
+name-only hits with `dsar show` and leaves them out, with a note → `include.txt` → `dsar compile` → `dsar redact`
+(+ `redact-extra.txt`) →
 `dsar verify` → `letter.md` → `dsar-submit <case>` → the desk releases or rejects (with reasons, up to three tries) →
-a person signs. Deterministic tools do extraction, redaction and checks; the model does judgement (namesakes) and prose.
+a person signs. Deterministic tools do extraction, redaction and checks; the model does judgement (who in this text
+is a third party) and prose.
 The request's free-text `message` never adds identifiers or changes the recipient.
 
 ## Evaluation
