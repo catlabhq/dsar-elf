@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Scene 2 — the real agent answers the case: OpenClaw + a local model, every tool call inside OpenShell.
 source "$(dirname "$0")/lib.sh"
-bin/desk.sh reopen >/dev/null
+need_desk
 export S=demo-$(date +%s)
 export PROMPT="A new data-subject access request has arrived (case $CASE, request at /data/request.json). Answer it end to end with the dsar skill."
 scene "OpenClaw takes the case" "Local model. Every tool call runs in an OpenShell sandbox: data read-only, no network, one door out."
