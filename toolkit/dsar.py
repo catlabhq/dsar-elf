@@ -300,7 +300,7 @@ def suggestions(report: dict, req: dict, idx: dict[str, dict]) -> list[str]:
                     and v.strip() not in found and not v.strip().startswith(("Girona", req["requester"]["address"])):
                 if v.strip() != req["requester"]["address"]:
                     found.append(v.strip())
-        for m in NAME_RE.findall(it["content"]):
+        for m in NAME_RE.findall(re.sub(r"\b[PN]\.\s?S\.", "PS", it["content"])):   # "P.S. For ..." is not a name
             if m.lower() not in own and not any(m.lower() in a for a in allow) and m not in found:
                 found.append(m)
     return found
