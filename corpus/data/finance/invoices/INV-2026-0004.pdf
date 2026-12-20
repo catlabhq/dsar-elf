@@ -9,7 +9,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
 endobj
 4 0 obj
-<< /Length 356 >>
+<< /Length 371 >>
 stream
 BT
 /F1 10 Tf
@@ -18,13 +18,13 @@ BT
 0 0 0 rg
 (Holly Lane Toyworks - Invoice) Tj T*
 0 0 0 rg
-(Invoice INV-2026-0004   Date 2025-05-16) Tj T*
+(Invoice INV-2026-0004   Date 2026-02-11) Tj T*
 0 0 0 rg
-(Customer C-1126  Arnau Novak  <arnau.novak@example.net>) Tj T*
+(Customer C-1109  Chloe Horvat  <chloe.horvat@post.example.com>) Tj T*
 0 0 0 rg
-(Order O-50047: marble run) Tj T*
+(Order O-50783: jigsaw \(500 pcs\)) Tj T*
 0 0 0 rg
-(Total EUR 206.90 \(VAT incl.\)) Tj T*
+(Total EUR 146.00 \(VAT incl.\)) Tj T*
 0 0 0 rg
 (Paid by card via ExamplePay. Thank you!) Tj T*
 ET
@@ -40,9 +40,9 @@ xref
 0000000058 00000 n 
 0000000115 00000 n 
 0000000241 00000 n 
-0000000648 00000 n 
+0000000663 00000 n 
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-745
+760
 %%EOF

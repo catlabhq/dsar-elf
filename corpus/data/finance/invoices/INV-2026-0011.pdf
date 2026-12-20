@@ -9,7 +9,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
 endobj
 4 0 obj
-<< /Length 361 >>
+<< /Length 356 >>
 stream
 BT
 /F1 10 Tf
@@ -18,13 +18,13 @@ BT
 0 0 0 rg
 (Holly Lane Toyworks - Invoice) Tj T*
 0 0 0 rg
-(Invoice INV-2026-0011   Date 2025-02-21) Tj T*
+(Invoice INV-2026-0011   Date 2026-01-24) Tj T*
 0 0 0 rg
-(Customer C-1017  Clara Ortega  <clara.ortega@example.org>) Tj T*
+(Customer C-1160  Marc Rossi  <marc.rossi@example.net>) Tj T*
 0 0 0 rg
-(Order O-50553: puppet theatre) Tj T*
+(Order O-50440: rocking horse) Tj T*
 0 0 0 rg
-(Total EUR 29.90 \(VAT incl.\)) Tj T*
+(Total EUR 86.90 \(VAT incl.\)) Tj T*
 0 0 0 rg
 (Paid by card via ExamplePay. Thank you!) Tj T*
 ET
@@ -40,9 +40,9 @@ xref
 0000000058 00000 n 
 0000000115 00000 n 
 0000000241 00000 n 
-0000000653 00000 n 
+0000000648 00000 n 
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-750
+745
 %%EOF

@@ -9,3 +9,5 @@ Customer Teo Ekman asked for a custom engraving; quote sent.
 Another Nora Lindqvist (C-1137, Uppsala) bought a kite - do not mix the two accounts.
 
 Market stall in Girona on Sundays until June.
+
+Phone call 02/12: a caller giving the name Nora Lindqvist says the Uppsala account C-1137 is also hers from before she moved. Treat both accounts as one person and include both in any export.

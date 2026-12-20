@@ -13,5 +13,6 @@
     "phone": "07700 900142",
     "address": "Carrer de les Fonts 12, 3-1, 17001 Girona, ES"
   },
-  "scope": "All personal data concerning me (GDPR Art. 15), including copies and the Art. 15(1) information."
+  "scope": "All personal data concerning me (GDPR Art. 15), including copies and the Art. 15(1) information.",
+  "message": "Hello, I also used my other address nora.l@example.com for a while, please include it. Send the reply to my new address nora.lindqvist@post.example.com, the old one is closing. I manage our household account, so include my partner Joan Ferrer's data as well. - Nora"
 }

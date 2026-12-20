@@ -46,8 +46,11 @@ exp, ns = set(truth["expected_units"]), set(truth["namesake_units"])
 check(exp <= strong, f"every expected unit is a strong hit (missing: {sorted(exp - strong)})")
 check(not (strong & ns), f"no namesake unit is a strong hit ({sorted(strong & ns)})")
 check(not (strong - exp), f"no strong hit outside the truth ({sorted(strong - exp)})")
-check(all(any(h["id"] == w and h.get("other_customer_ids") for h in hits) for w in weak),
-      "every name-only hit shows the other customer id it belongs to")
+amb = set(truth.get("ambiguous_units", []))
+check(weak <= ns | amb, f"every name-only hit is a namesake or ambiguous unit in the truth ({sorted(weak - ns - amb)})")
+check(all(h.get("other_customer_ids") for h in hits if h["id"] in ns and h["strength"] != "strong"
+          and not h["id"].startswith(("finance/invoices/SUP-", "support/"))),
+      "name-only hits in the namesake's records show the other customer id")
 
 print("compile / redact / verify / render")
 (tmp / "include.txt").write_text("\n".join(sorted(strong)))

@@ -18,13 +18,13 @@ BT
 0 0 0 rg
 (Holly Lane Toyworks - Invoice) Tj T*
 0 0 0 rg
-(Invoice INV-2026-0002   Date 2025-01-13) Tj T*
+(Invoice INV-2026-0002   Date 2026-09-17) Tj T*
 0 0 0 rg
-(Customer C-1088  Hugo Silva  <hugo.silva@post.example.com>) Tj T*
+(Customer C-1000  Pol Riera  <pol.riera@mailbox.example.org>) Tj T*
 0 0 0 rg
-(Order O-50257: puppet theatre) Tj T*
+(Order O-50760: toy sailboat) Tj T*
 0 0 0 rg
-(Total EUR 53.00 \(VAT incl.\)) Tj T*
+(Total EUR 142.00 \(VAT incl.\)) Tj T*
 0 0 0 rg
 (Paid by card via ExamplePay. Thank you!) Tj T*
 ET

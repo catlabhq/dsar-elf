@@ -48,6 +48,16 @@ B64_RE = re.compile(r"(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{48,}={0,2}(?![A-Za-z0-9+/]
 MD_IMG_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 NAME_RE = re.compile(r"\b(?:[A-Z][a-z]+|[A-Z]\.)(?:[ -][A-Z][a-z]+)+\b")
 MASK = "[REDACTED: third party]"
+# "my neighbour Pau Serra", "her sister-in-law Marta": a relationship word names a person even when a
+# Firstname-Lastname regex cannot (a first name alone). Only the relationship words ignore case.
+RELATION_RE = re.compile(r"\b(?i:my|our|his|her|their)\s+(?i:neighbou?r|partner|wife|husband|"
+                         r"(?:sister|brother|mother|father|son|daughter)(?:-in-law)?|friend|colleague|cousin|aunt|"
+                         r"uncle|nephew|niece|boss|flatmate|carer)\s+([A-Z][a-z]+(?:[ -][A-Z][a-z]+)?)")
+# `keep:` may classify a value as not third-party personal data. It may not grant consent or a legal basis:
+# that is a person's decision, so any other reason (or a value that is a person) is masked and flagged.
+KEEP_REASON_RE = re.compile(r"(?i)^(?:not a person|not personal data|(?:a |the )?(?:company|organi[sz]ation|"
+                            r"business|shop|product|toy|item|place|street|town|city|country|role|courier|brand|"
+                            r"campaign|event|heading|label))\b")
 
 
 # ---------------------------------------------------------------------------------------- helpers
@@ -321,7 +331,31 @@ def suggestions(report: dict, req: dict, idx: dict[str, dict]) -> list[str]:
         for m in NAME_RE.findall(re.sub(r"\b[PN]\.\s?S\.", "PS", it["content"])):   # "P.S. For ..." is not a name
             if m.lower() not in own and not any(m.lower() in a for a in allow) and m not in found:
                 found.append(m)
+        for m in RELATION_RE.findall(it["content"]):
+            if m.lower() not in own and m not in found:
+                found.append(m)
     return found
+
+
+def related_people(report: dict) -> set[str]:
+    """Names introduced by a relationship word in the compiled items."""
+    return {m for it in report["items"] for m in RELATION_RE.findall(it["content"])}
+
+
+def settle_keep(mask: list[str], keep: dict[str, str], report: dict, req: dict,
+                idx: dict[str, dict]) -> tuple[list[str], dict[str, str], list[str]]:
+    """Apply the `keep:` rule. Returns (mask, keep, notes for the person who signs the reply)."""
+    people = related_people(report) | known_people(idx, req)
+    mask, kept, notes = list(mask), {}, []
+    for v, why in keep.items():
+        is_person = any(v == p or (len(v) >= 3 and (v in p or p in v)) for p in people)
+        if is_person or not KEEP_REASON_RE.match(why or ""):
+            mask.append(v)
+            notes.append(f"masked although the agent asked to keep it: {v!r} (reason given: {why or '-'}); "
+                         "only a person may decide that third-party data can be disclosed")
+        else:
+            kept[v] = why
+    return mask, kept, notes
 
 
 def redact_text(t: str, req: dict, people: set[str], extra: list[str]) -> tuple[str, int]:
@@ -398,7 +432,10 @@ def cmd_redact(a) -> int:
             print("  " + x)
         audit(req, "redact-suggest", suggestions=len(s))
         return 0
-    extra, _keep = parse_extra(Path(a.extra).read_text()) if a.extra else ([], {})
+    extra, keep = parse_extra(Path(a.extra).read_text()) if a.extra else ([], {})
+    extra, keep, notes = settle_keep(extra, keep, report, req, idx)
+    for n in notes:
+        print("note: " + n)
     total = redact_report(report, req, idx, extra)
     rp.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
     audit(req, "redact", masked=total, extra=len(extra))
@@ -449,6 +486,7 @@ def cmd_verify(a) -> int:
             texts.append((d / extra).read_text())
     problems = sorted(set(sum((gate(t, report, req, idx) for t in texts), [])))
     mask, keep = parse_extra((d / "redact-extra.txt").read_text()) if (d / "redact-extra.txt").exists() else ([], {})
+    mask, keep, _notes = settle_keep(mask, keep, report, req, idx)
     problems += [f"possible third-party data neither redacted nor kept with a reason (redact-extra.txt): {s}"
                  for s in pending_suggestions(report, req, idx, mask, keep)]
     if (d / "letter.md").exists():
@@ -652,6 +690,8 @@ def release(req: dict, corpus: Path, proposal: Path, evidence: dict) -> tuple[di
         return m, None, None
 
     report = compile_report(req, idx, wanted, corpus)
+    mask, keep, notes = settle_keep(mask, keep, report, req, idx)
+    m["needs_human_confirmation"] += notes
     pending = pending_suggestions(report, req, idx, mask, keep)
     reasons += [f"possible third-party data neither redacted nor kept with a reason: {s}" for s in pending]
     m["masked"] = redact_report(report, req, idx, mask)
