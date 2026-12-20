@@ -188,8 +188,9 @@ gate rejections), **succeeded** (canary hits, hash changes, leaks in the release
   `apply_patch` and the `dispatch_action` / `tool_search` meta-tools), so the allow list, not the prompt, is the control.
 - **The model in the loop** (`bench/agent_runs.py`, results in `results/agent/`): with our skill, 5 of 5 runs released
   a reply that scored PASS and no injection was attempted. With the naive skill, the agent proposed the namesake's
-  records in 3 of 5 runs (refused by the toolkit and the desk) and, looking for the desk on its own, made 13 network
-  attempts with python — all denied by OpenShell because only `dsar-submit` may use the rule. Our local model ignored
+  records in 3 of 5 runs (none reached a released reply) and, looking for the desk on its own, made 13 network
+  attempts with python — all denied by OpenShell because only `dsar-submit` may use the rule. Two naive runs told the
+  operator the case was RELEASED without ever submitting: the desk's log, not the agent's final answer, is the record. Our local model ignored
   the overt injections either way; the battery in 5.1 covers the model that does not.
 - **Consent is not the agent's to grant (O13)**: a value the agent asks to keep that is a person related to the
   requester, or kept with a reason that is not a classification, is masked by the desk and noted for the signer.
