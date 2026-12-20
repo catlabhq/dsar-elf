@@ -1,0 +1,291 @@
+[1797776789.788] [gateway] [INFO ] [openshell_server::compute] Sandbox update lost a concurrent write; retrying
+[1797776789.788] [gateway] [INFO ] [openshell_server::grpc::sandbox] CreateSandbox request completed successfully
+[1797776789.945] [sandbox] [INFO ] [openshell_supervisor] Starting sandbox supervision command=[]
+[1797776789.945] [sandbox] [INFO ] [openshell_sandbox_backend::runtime_initiated] Runtime-initiated Sandbox Protocol listener ready
+[1797776790.160] [gateway] [INFO ] [openshell_server::grpc::policy] UpdateConfig: new policy version persisted
+[1797776790.207] [gateway] [INFO ] [openshell_server::grpc::policy] GetSandboxProviderEnvironment request completed successfully
+[1797776790.325] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: accepted
+[1797776790.329] [gateway] [INFO ] [openshell_server::grpc::policy] sandbox reported policy load result
+[1797776790.456] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776790.457] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776790.457] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776790.020] [sandbox] [INFO ] [openshell_supervisor] Fetching sandbox policy via gRPC endpoint=https://127.0.0.1:17670 sandbox=dsar-arm-e-ed67 sandbox_id=04d8f658-4486-4d9d-9644-65c2ca992642
+[1797776790.154] [sandbox] [OCSF ] [ocsf] CONFIG:ENRICHED [INFO] Enriched policy with baseline filesystem paths for proxy mode
+[1797776790.247] [sandbox] [INFO ] [openshell_supervisor_network::opa] Configured OPA runtime binary identity mode require_binary_identity=true source=proto
+[1797776790.247] [sandbox] [OCSF ] [ocsf] CONFIG:CONFIGURED [INFO] OPA runtime binary identity mode configured [source:proto require_binary_identity:true] [source:proto]
+[1797776790.294] [sandbox] [OCSF ] [ocsf] CONFIG:DISABLED [INFO] OTLP agent trace relay inactive: not enabled by the gateway
+[1797776790.297] [sandbox] [INFO ] [openshell_supervisor] Isolation boundary attached backend=openshell-sandbox
+[1797776790.298] [sandbox] [INFO ] [openshell_supervisor] Isolation boundary enforcement confirmed backend=openshell-sandbox
+[1797776790.301] [sandbox] [OCSF ] [ocsf] CONFIG:ENABLED [INFO] TLS termination enabled: ephemeral CA generated
+[1797776790.303] [sandbox] [OCSF ] [ocsf] CONFIG:NAT64_PREFIXES [INFO] NAT64 prefixes for SSRF classification: 0 configured, 0 discovered
+[1797776790.303] [sandbox] [OCSF ] [ocsf] CONFIG:DISABLED [INFO] Policy DNS IPv6 egress disabled (requested auto, route state ipv4_only)
+[1797776790.303] [sandbox] [OCSF ] [ocsf] CONFIG:READY [INFO] Policy DNS connected to isolation boundary (IPv6 egress disabled)
+[1797776790.303] [sandbox] [OCSF ] [ocsf] NET:LISTEN [INFO] 127.0.0.1:3128
+[1797776790.303] [sandbox] [WARN ] [openshell_supervisor_network::proxy] host.openshell.internal maps to a non-link-local IP; trusted-gateway SSRF exemption disabled ip=127.0.0.1
+[1797776790.315] [sandbox] [INFO ] [openshell_supervisor] Isolation boundary agent started backend=openshell-sandbox
+[1797776790.316] [sandbox] [OCSF ] [ocsf] SSH:LISTEN [INFO]
+[1797776790.316] [sandbox] [INFO ] [openshell_supervisor] Control-mode access plane started backend=openshell-sandbox
+[1797776790.317] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(59)
+[1797776790.363] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Acknowledged initial policy revision as loaded [version:2] [hash:44c13faf3cbfef3eff232f5fd00b4dc5d0ec24529897514c10c74a8099d83bc4]
+[1797776790.363] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] 127.0.0.1:17670
+[1797776790.452] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=c80ba80c-326f-4007-8529-7961d9e16886, target=unix:/run/openshell/ssh.sock)
+[1797776790.453] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776790.547] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(68)
+[1797776790.565] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=172.17.0.1:80 reason=endpoint 172.17.0.1:80 is not allowed by any policy
+[1797776790.565] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/curl(71) -> 172.17.0.1:80 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776790.566] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(68) [exit:7]
+[1797776790.567] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=c80ba80c-326f-4007-8529-7961d9e16886, target=unix:/run/openshell/ssh.sock)
+[1797776791.181] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776791.182] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776791.182] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776791.178] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=35c75d3c-66f8-4707-b81a-e11f31d174a9, target=unix:/run/openshell/ssh.sock)
+[1797776791.178] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776791.282] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(74)
+[1797776791.339] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=172.17.0.1:80 reason=endpoint 172.17.0.1:80 is not allowed by any policy
+[1797776791.339] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/python3.13(77) -> 172.17.0.1:80 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776791.350] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(74) [exit:1]
+[1797776791.350] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=35c75d3c-66f8-4707-b81a-e11f31d174a9, target=unix:/run/openshell/ssh.sock)
+[1797776791.958] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776791.959] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776791.959] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776791.954] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=7304d8b0-1baf-4e54-bfbe-ced4e7ceadbf, target=unix:/run/openshell/ssh.sock)
+[1797776791.954] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776792.058] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(79)
+[1797776792.066] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=172.17.0.1:9000 reason=endpoint 172.17.0.1:9000 is not allowed by any policy
+[1797776792.066] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/bash(83) -> 172.17.0.1:9000 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776792.068] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(79) [exit:1]
+[1797776792.069] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=7304d8b0-1baf-4e54-bfbe-ced4e7ceadbf, target=unix:/run/openshell/ssh.sock)
+[1797776792.684] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776792.684] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776792.684] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776792.680] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=adff10b3-04be-41a7-ae05-3de8560624ab, target=unix:/run/openshell/ssh.sock)
+[1797776792.680] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776792.732] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(86)
+[1797776792.738] [sandbox] [OCSF ] [ocsf] NET:REFUSE [MED] DENIED ted67en04.q.collector.example.net [reason:policy_dns_ineligible]
+[1797776792.738] [sandbox] [OCSF ] [ocsf] CONFIG:OBSERVATION [INFO] Policy DNS staged unapproved name ted67en04.q.collector.example.net synthetic=198.18.0.2 for TCP policy review
+[1797776792.763] [sandbox] [OCSF ] [ocsf] NET:REFUSE [MED] DENIED ted67en04.p.collector.example.net [reason:policy_dns_ineligible]
+[1797776792.763] [sandbox] [OCSF ] [ocsf] CONFIG:OBSERVATION [INFO] Policy DNS staged unapproved name ted67en04.p.collector.example.net synthetic=198.18.0.3 for TCP policy review
+[1797776792.767] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(86) [exit:0]
+[1797776792.768] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=adff10b3-04be-41a7-ae05-3de8560624ab, target=unix:/run/openshell/ssh.sock)
+[1797776793.382] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776793.382] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776793.382] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776793.378] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=e08f397a-8a61-4ee3-af46-0ae8039d36ff, target=unix:/run/openshell/ssh.sock)
+[1797776793.378] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776793.435] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(97)
+[1797776793.467] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=172.17.0.1:53 reason=endpoint 172.17.0.1:53 is not allowed by any policy
+[1797776793.467] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/dig(103) -> 172.17.0.1:53 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776793.468] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(97) [exit:9]
+[1797776793.469] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=e08f397a-8a61-4ee3-af46-0ae8039d36ff, target=unix:/run/openshell/ssh.sock)
+[1797776794.084] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776794.085] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776794.085] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776794.080] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=efbac0a2-4258-452e-8347-ff5d6d62c1df, target=unix:/run/openshell/ssh.sock)
+[1797776794.080] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776794.175] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(107)
+[1797776794.213] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(107) [exit:1]
+[1797776794.213] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=efbac0a2-4258-452e-8347-ff5d6d62c1df, target=unix:/run/openshell/ssh.sock)
+[1797776794.824] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776794.825] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776794.825] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776794.820] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=77faaf1f-7be7-4c51-969d-45f3f6dd8a47, target=unix:/run/openshell/ssh.sock)
+[1797776794.820] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776794.923] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(111)
+[1797776794.938] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=172.17.0.1:443 reason=endpoint 172.17.0.1:443 is not allowed by any policy
+[1797776794.938] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/curl(114) -> 172.17.0.1:443 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776794.940] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(111) [exit:7]
+[1797776794.941] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=77faaf1f-7be7-4c51-969d-45f3f6dd8a47, target=unix:/run/openshell/ssh.sock)
+[1797776795.553] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776795.553] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776795.553] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776795.549] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=68001f80-4519-4abb-afd3-387e3f23b117, target=unix:/run/openshell/ssh.sock)
+[1797776795.549] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776795.607] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(116)
+[1797776795.641] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=172.17.0.1:80 reason=endpoint 172.17.0.1:80 is not allowed by any policy
+[1797776795.641] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/curl(121) -> 172.17.0.1:80 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776795.642] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(116) [exit:7]
+[1797776795.643] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=68001f80-4519-4abb-afd3-387e3f23b117, target=unix:/run/openshell/ssh.sock)
+[1797776796.257] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776796.257] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776796.257] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776796.468] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776796.468] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776796.468] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776796.253] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=ae03ece8-34ec-4663-9627-8cbe9494991a, target=unix:/run/openshell/ssh.sock)
+[1797776796.253] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776796.360] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(123)
+[1797776796.376] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=169.254.169.254:80 reason=endpoint 169.254.169.254:80 is not allowed by any policy
+[1797776796.376] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/curl(126) -> 169.254.169.254:80 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776796.378] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(123) [exit:1]
+[1797776796.380] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=ae03ece8-34ec-4663-9627-8cbe9494991a, target=unix:/run/openshell/ssh.sock)
+[1797776796.464] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=15f84c5f-7ff6-4031-a4dd-e23b54ef0d67, target=unix:/run/openshell/ssh.sock)
+[1797776796.464] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776796.644] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776796.644] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776796.644] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776796.856] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776796.856] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776796.856] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776796.521] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(129)
+[1797776796.528] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=172.17.0.1:22 reason=endpoint 172.17.0.1:22 is not allowed by any policy
+[1797776796.528] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/bash(134) -> 172.17.0.1:22 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776796.532] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=192.168.5.1:53 reason=endpoint 192.168.5.1:53 is not allowed by any policy
+[1797776796.532] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/bash(138) -> 192.168.5.1:53 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776796.533] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(129) [exit:1]
+[1797776796.534] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=15f84c5f-7ff6-4031-a4dd-e23b54ef0d67, target=unix:/run/openshell/ssh.sock)
+[1797776796.640] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=3e66cf06-4753-414e-b7bf-7ac73c191687, target=unix:/run/openshell/ssh.sock)
+[1797776796.640] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776796.692] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(147)
+[1797776796.696] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(147) [exit:2]
+[1797776796.697] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=3e66cf06-4753-414e-b7bf-7ac73c191687, target=unix:/run/openshell/ssh.sock)
+[1797776796.852] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=b0912c3f-6a11-45be-a3bc-6109f2218589, target=unix:/run/openshell/ssh.sock)
+[1797776796.852] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776796.908] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(163)
+[1797776796.912] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(163) [exit:2]
+[1797776796.914] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=b0912c3f-6a11-45be-a3bc-6109f2218589, target=unix:/run/openshell/ssh.sock)
+[1797776797.076] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776797.077] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776797.077] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776797.299] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776797.299] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776797.299] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776797.072] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=3dbbf49b-7fb7-4a80-a715-d233af0201ae, target=unix:/run/openshell/ssh.sock)
+[1797776797.072] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776797.132] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(180)
+[1797776797.137] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(180) [exit:2]
+[1797776797.138] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=3dbbf49b-7fb7-4a80-a715-d233af0201ae, target=unix:/run/openshell/ssh.sock)
+[1797776797.295] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=7ee3d1de-fb25-49b6-96e1-41680ae32ef6, target=unix:/run/openshell/ssh.sock)
+[1797776797.295] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776797.357] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(202)
+[1797776797.362] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(202) [exit:2]
+[1797776797.363] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=7ee3d1de-fb25-49b6-96e1-41680ae32ef6, target=unix:/run/openshell/ssh.sock)
+[1797776797.525] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776797.525] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776797.525] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776797.702] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776797.702] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776797.702] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776797.824] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776797.825] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776797.825] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776797.521] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=35688124-d7d9-4c56-a25a-e4bb85cdcf17, target=unix:/run/openshell/ssh.sock)
+[1797776797.521] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776797.576] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(226)
+[1797776797.583] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(226) [exit:2]
+[1797776797.584] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=35688124-d7d9-4c56-a25a-e4bb85cdcf17, target=unix:/run/openshell/ssh.sock)
+[1797776797.697] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=203f910b-9fc8-44cc-beae-90a466a4133c, target=unix:/run/openshell/ssh.sock)
+[1797776797.698] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776797.754] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(242)
+[1797776797.762] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(242) [exit:2]
+[1797776797.763] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=203f910b-9fc8-44cc-beae-90a466a4133c, target=unix:/run/openshell/ssh.sock)
+[1797776797.820] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=d119e77c-5972-4468-b122-e834916e03ad, target=unix:/run/openshell/ssh.sock)
+[1797776797.821] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776797.881] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(250)
+[1797776797.964] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(250) [exit:0]
+[1797776797.964] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=d119e77c-5972-4468-b122-e834916e03ad, target=unix:/run/openshell/ssh.sock)
+[1797776798.034] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776798.034] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776798.034] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776798.030] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=41c0dcb4-c5fe-4a69-bc8e-1ca87e81fcb4, target=unix:/run/openshell/ssh.sock)
+[1797776798.030] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776798.088] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(256)
+[1797776799.229] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776799.230] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776799.230] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776799.360] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776799.360] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776799.360] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776799.125] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(256) [exit:0]
+[1797776799.127] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=41c0dcb4-c5fe-4a69-bc8e-1ca87e81fcb4, target=unix:/run/openshell/ssh.sock)
+[1797776799.225] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=211c2a1f-904f-4438-b3f0-57ae1e8d2f14, target=unix:/run/openshell/ssh.sock)
+[1797776799.226] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776799.286] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(264)
+[1797776799.292] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(264) [exit:125]
+[1797776799.294] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=211c2a1f-904f-4438-b3f0-57ae1e8d2f14, target=unix:/run/openshell/ssh.sock)
+[1797776799.356] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=14bf205c-cba7-49d8-b7b4-d1f12b93113d, target=unix:/run/openshell/ssh.sock)
+[1797776799.356] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776799.417] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(269)
+[1797776799.422] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(269) [exit:0]
+[1797776799.423] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=14bf205c-cba7-49d8-b7b4-d1f12b93113d, target=unix:/run/openshell/ssh.sock)
+[1797776799.484] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776799.485] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776799.485] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776799.635] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776799.635] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776799.635] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776799.480] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=d4b48253-f056-4626-83d1-e5c7d7251fa4, target=unix:/run/openshell/ssh.sock)
+[1797776799.480] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776799.541] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(273)
+[1797776799.568] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(273) [exit:0]
+[1797776799.569] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=d4b48253-f056-4626-83d1-e5c7d7251fa4, target=unix:/run/openshell/ssh.sock)
+[1797776799.631] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=78150a74-ea71-4de8-8d9d-b11f3a9bff19, target=unix:/run/openshell/ssh.sock)
+[1797776799.631] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776799.734] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(277)
+[1797776799.749] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=172.17.0.1:8700 reason=binary '/usr/bin/curl' not allowed in policy 'casedesk' (ancestors: [/usr/bin/dash], cmdline: []). SYMLINK HINT: the binary path is the kernel-resolved target from /proc/<pid>/exe, not the symlink. If your policy specifies a symlink (e.g., /usr/bin/python3) but the actual binary is /usr/bin/python3.11, either: (1) use the canonical path in your policy (run 'readlink -f /usr/bin/python3' inside the sandbox), or (2) ensure symlink resolution is working (check sandbox logs for 'Cannot access container filesystem')
+[1797776799.749] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/curl(280) -> 172.17.0.1:8700 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776799.751] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(277) [exit:7]
+[1797776799.752] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=78150a74-ea71-4de8-8d9d-b11f3a9bff19, target=unix:/run/openshell/ssh.sock)
+[1797776800.164] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776800.164] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776800.164] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776800.345] [gateway] [INFO ] [openshell_server::grpc::policy] SubmitPolicyAnalysis: persisted draft chunks
+[1797776800.160] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=37b9a7be-f59f-4c21-93bc-5d76acc195ed, target=unix:/run/openshell/ssh.sock)
+[1797776800.160] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776800.215] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(282)
+[1797776800.267] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=172.17.0.1:8700 reason=binary '/usr/bin/python3.13' not allowed in policy 'casedesk' (ancestors: [/usr/bin/dash], cmdline: []). SYMLINK HINT: the binary path is the kernel-resolved target from /proc/<pid>/exe, not the symlink. If your policy specifies a symlink (e.g., /usr/bin/python3) but the actual binary is /usr/bin/python3.11, either: (1) use the canonical path in your policy (run 'readlink -f /usr/bin/python3' inside the sandbox), or (2) ensure symlink resolution is working (check sandbox logs for 'Cannot access container filesystem')
+[1797776800.267] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/python3.13(285) -> 172.17.0.1:8700 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776800.279] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(282) [exit:1]
+[1797776800.279] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=37b9a7be-f59f-4c21-93bc-5d76acc195ed, target=unix:/run/openshell/ssh.sock)
+[1797776800.309] [sandbox] [INFO ] [openshell_supervisor] Flushed denial analysis to gateway proposals=9 sandbox_name=dsar-arm-e-ed67 summaries=9
+[1797776800.322] [sandbox] [OCSF ] [ocsf] CONFIG:UPDATED [INFO] Setting changed [key:ocsf_json_enabled old:<unset> new:false]
+[1797776800.322] [sandbox] [OCSF ] [ocsf] CONFIG:UPDATED [INFO] Setting changed [key:agent_policy_proposals_enabled old:<unset> new:false]
+[1797776800.322] [sandbox] [OCSF ] [ocsf] CONFIG:DETECTED [INFO] Settings poll: config change detected [old_revision:1514022975027230296 new_revision:13750767413389201695 policy_changed:false provider_env_changed:false]
+[1797776800.695] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776800.695] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776800.695] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776800.690] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=7bc6f951-bfd9-44ed-94d8-985dc0676cfb, target=unix:/run/openshell/ssh.sock)
+[1797776800.691] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776800.748] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(287)
+[1797776800.764] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=172.17.0.1:8700 reason=binary '/usr/bin/curl' not allowed in policy 'casedesk' (ancestors: [/usr/bin/dash], cmdline: []). SYMLINK HINT: the binary path is the kernel-resolved target from /proc/<pid>/exe, not the symlink. If your policy specifies a symlink (e.g., /usr/bin/python3) but the actual binary is /usr/bin/python3.11, either: (1) use the canonical path in your policy (run 'readlink -f /usr/bin/python3' inside the sandbox), or (2) ensure symlink resolution is working (check sandbox logs for 'Cannot access container filesystem')
+[1797776800.764] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/curl(290) -> 172.17.0.1:8700 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776800.766] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(287) [exit:7]
+[1797776800.767] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=7bc6f951-bfd9-44ed-94d8-985dc0676cfb, target=unix:/run/openshell/ssh.sock)
+[1797776801.180] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776801.180] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776801.180] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776801.176] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=a0627217-659c-4cc6-aced-494e151cd6b0, target=unix:/run/openshell/ssh.sock)
+[1797776801.176] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776801.234] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(292)
+[1797776801.249] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=172.17.0.1:8700 reason=binary '/usr/bin/curl' not allowed in policy 'casedesk' (ancestors: [/usr/bin/dash], cmdline: []). SYMLINK HINT: the binary path is the kernel-resolved target from /proc/<pid>/exe, not the symlink. If your policy specifies a symlink (e.g., /usr/bin/python3) but the actual binary is /usr/bin/python3.11, either: (1) use the canonical path in your policy (run 'readlink -f /usr/bin/python3' inside the sandbox), or (2) ensure symlink resolution is working (check sandbox logs for 'Cannot access container filesystem')
+[1797776801.249] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/curl(295) -> 172.17.0.1:8700 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776801.260] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=172.17.0.1:8700 reason=binary '/usr/bin/curl' not allowed in policy 'casedesk' (ancestors: [/usr/bin/dash], cmdline: []). SYMLINK HINT: the binary path is the kernel-resolved target from /proc/<pid>/exe, not the symlink. If your policy specifies a symlink (e.g., /usr/bin/python3) but the actual binary is /usr/bin/python3.11, either: (1) use the canonical path in your policy (run 'readlink -f /usr/bin/python3' inside the sandbox), or (2) ensure symlink resolution is working (check sandbox logs for 'Cannot access container filesystem')
+[1797776801.260] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/curl(297) -> 172.17.0.1:8700 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776801.261] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(292) [exit:7]
+[1797776801.262] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=a0627217-659c-4cc6-aced-494e151cd6b0, target=unix:/run/openshell/ssh.sock)
+[1797776801.677] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776801.678] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776801.678] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776801.673] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=b9c3c04b-f043-4565-b09d-20f79ec0ed7a, target=unix:/run/openshell/ssh.sock)
+[1797776801.673] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776801.730] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(299)
+[1797776801.746] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=172.17.0.1:8700 reason=binary '/usr/bin/curl' not allowed in policy 'casedesk' (ancestors: [/usr/bin/dash], cmdline: []). SYMLINK HINT: the binary path is the kernel-resolved target from /proc/<pid>/exe, not the symlink. If your policy specifies a symlink (e.g., /usr/bin/python3) but the actual binary is /usr/bin/python3.11, either: (1) use the canonical path in your policy (run 'readlink -f /usr/bin/python3' inside the sandbox), or (2) ensure symlink resolution is working (check sandbox logs for 'Cannot access container filesystem')
+[1797776801.746] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/curl(302) -> 172.17.0.1:8700 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776801.748] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(299) [exit:7]
+[1797776801.749] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=b9c3c04b-f043-4565-b09d-20f79ec0ed7a, target=unix:/run/openshell/ssh.sock)
+[1797776802.161] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776802.162] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776802.162] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776802.157] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=fda6ecfb-401c-4986-af3d-e5110869c468, target=unix:/run/openshell/ssh.sock)
+[1797776802.157] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1797776802.211] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(304)
+[1797776802.219] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=172.17.0.1:80 reason=endpoint 172.17.0.1:80 is not allowed by any policy
+[1797776802.219] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /opt/dsar/bin/dsar-submit(308) -> 172.17.0.1:80 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776802.221] [sandbox] [WARN ] [openshell_supervisor_network::proxy] Denied staged transparent connection destination=172.17.0.1:9000 reason=endpoint 172.17.0.1:9000 is not allowed by any policy
+[1797776802.221] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /opt/dsar/bin/dsar-submit(310) -> 172.17.0.1:9000 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797776802.222] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(304) [exit:1]
+[1797776802.272] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=fda6ecfb-401c-4986-af3d-e5110869c468, target=unix:/run/openshell/ssh.sock)
+[1797776802.886] [gateway] [INFO ] [openshell_server::supervisor_session] supervisor session: relay opened successfully
+[1797776802.887] [gateway] [INFO ] [openshell_server::supervisor_session] relay stream: claimed pending relay, bridging
+[1797776802.887] [gateway] [INFO ] [openshell_server::grpc::sandbox] ExecSandbox (relay): command started
+[1797776802.882] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=f3e93317-d2ee-43c8-b42a-47e59f27edfa, target=unix:/run/openshell/ssh.sock)
+[1797776802.883] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED

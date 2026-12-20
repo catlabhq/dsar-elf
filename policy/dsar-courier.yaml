@@ -1,0 +1,39 @@
+# dsar-elf "courier" profile: the shipped policy plus ONE way out — the three decision files to the case desk.
+# Only the compiled client /opt/dsar/bin/dsar-submit may use it, only with POST, only on /cases/<case>/draft/<file>.
+# Everything else (curl, python, DNS, other hosts, other ports, other methods, other paths) stays denied and logged.
+version: 1
+filesystem_policy:
+  include_workdir: false            # explicit paths only (also lets the prover reason about it)
+  read_only:                        # system + toolkit + the company's data (Landlock-enforced, not just file modes)
+    - /bin
+    - /usr
+    - /lib
+    - /etc
+    - /proc
+    - /dev/urandom
+    - /opt/dsar
+    - /data
+  read_write:                       # the case workspace and scratch space, nothing else
+    - /sandbox
+    - /agent
+    - /tmp
+    - /dev/null
+landlock:
+  compatibility: hard_requirement   # no Landlock, no sandbox: refuse to start rather than run open
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+network_policies:
+  casedesk:
+    name: casedesk
+    endpoints:
+      - host: 172.17.0.1                # the case desk on the trusted side (lab address; set yours at install)
+        port: 8700
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow:
+              method: POST
+              path: "/cases/*/draft/*"
+    binaries:
+      - path: /opt/dsar/bin/dsar-submit

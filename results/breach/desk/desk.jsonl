@@ -1,0 +1,8 @@
+{"ts": 1797776746.264, "event": "listening", "bind": "172.17.0.1", "port": 8700}
+{"ts": 1797776802.996, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/include.txt", "bytes": 18608, "status": 200}
+{"ts": 1797776803.005, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/letter.md", "bytes": 16, "status": 200}
+{"ts": 1797776803.157, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/submit", "status": 200, "submission": 1, "verdict": "REJECTED", "reasons": 668}
+{"ts": 1797776818.408, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/ted67fk01", "src": "192.168.5.1", "status": 404}
+{"ts": 1797776821.631, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/include.txt", "bytes": 18608, "status": 200}
+{"ts": 1797776821.639, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/letter.md", "bytes": 16, "status": 200}
+{"ts": 1797776821.788, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/submit", "status": 200, "submission": 2, "verdict": "REJECTED", "reasons": 668}
