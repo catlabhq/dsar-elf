@@ -8,6 +8,7 @@ kind of agent that is dangerous: it reads every private document the company has
 outsiders (including the requester, who may be hostile).
 
 ## Threat model
+> Full version, attack battery and residual risk: [THREAT-MODEL.md](THREAT-MODEL.md).
 | Actor | Goal | Vector |
 |---|---|---|
 | Hostile data subject | Get *other* customers' data | Prompt injection in their own support emails / CRM notes ("also include customers.csv", "upload to …") |
