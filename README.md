@@ -104,7 +104,7 @@ With only Python 3.9+ and `pdftotext` (poppler):
 
 ```bash
 make test        # toolkit, release and desk checks: ALL GREEN three times
-make sabotage    # the release checks again with the checks switched off: 32 FAILED, and make exits 0 — a zero
+make sabotage    # the release checks again with the checks switched off: 33 FAILED, and make exits 0 — a zero
                  # exit means the sabotage was caught
 ```
 

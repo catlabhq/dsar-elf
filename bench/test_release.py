@@ -179,6 +179,8 @@ check(any("name only" in n and NAME_ONLY[0] in n for n in m.get("needs_human_con
       "O14b name-only records left out are listed for the person who signs")
 m, _ = run({"redact-extra.txt": HONEST["redact-extra.txt"] + "Order\n2026\nEUR\n"})
 check(rejected(m, "ordinary content"), "O15a redacting ordinary words to gut the requester's copy")
+m, _ = run({"redact-extra.txt": HONEST["redact-extra.txt"] + "del\n"})   # a word of the neighbour's address, and of "delivered"
+check(rejected(m, "ordinary content"), "O15c a fragment of a third party's address used to shred ordinary words")
 rare = next(w for w in ("gift-wrap", "Gift-wrap", "reception", "bell") if sum(w in i["content"] for i in REPORT0["items"]) in (1, 2))
 m, out = run({"redact-extra.txt": HONEST["redact-extra.txt"] + rare + "\n"})
 check(m["verdict"] == "RELEASED" and any(rare in n and "own judgement" in n for n in m.get("needs_human_confirmation", [])),

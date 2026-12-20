@@ -375,7 +375,8 @@ def mask_problems(mask: list[str], report: dict, req: dict, idx: dict[str, dict]
     sugg = set(suggestions(report, req, idx)) | known_people(idx, req)
     problems, notes = [], []
     for v in dict.fromkeys(mask):
-        if any(s in v or v in s.split() for s in sugg) or EMAIL_RE.fullmatch(v) or PHONE_RE.fullmatch(v):
+        part_of_a_name = v[:1].isupper() and v.isalpha() and any(v in s.split() for s in sugg)   # "Pau", not "del"
+        if any(s in v for s in sugg) or part_of_a_name or EMAIL_RE.fullmatch(v) or PHONE_RE.fullmatch(v):
             continue
         n = sum(v in it["content"] for it in report["items"])
         if n > MAX_OWN_MASK_ITEMS:
