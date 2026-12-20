@@ -12,6 +12,9 @@ extracts, matches, compiles, redacts and checks, so those steps do not depend on
     dsar redact  [--suggest] [--extra FILE]          mask third-party data in report.json
     dsar verify                                      output gate: refuse a report that leaks or smuggles
     dsar render  [--letter FILE]                     write report.md (cover letter + Art. 15 table + copies)
+    dsar release --proposal DIR --out DIR            TRUSTED SIDE: rebuild the reply from the agent's three
+                                                     decision files and the trusted corpus, gate it, write
+                                                     release.json (never run this inside the agent's sandbox)
 
 Every command appends one line to the case audit log (audit.jsonl).
 """
@@ -19,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import email
 import email.policy
 import io
@@ -26,7 +30,9 @@ import json
 import os
 import re
 import subprocess
+import stat
 import sys
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -187,8 +193,14 @@ def find_hits(req: dict, idx: dict[str, dict]) -> list[dict]:
     return sorted(hits, key=lambda h: (h["strength"] != "strong", h["id"]))
 
 
+def require_verified(req: dict) -> None:
+    if req.get("identity_verified") is not True:
+        sys.exit("refused: the requester's identity is not verified (identity_verified must be true)")
+
+
 def cmd_find(a) -> int:
     req = load_request(a.request)
+    require_verified(req)
     hits = find_hits(req, load_index(req))
     (case_dir(req) / "hits.json").write_text(json.dumps(hits, indent=1) + "\n")
     strong = [h for h in hits if h["strength"] == "strong"]
@@ -243,15 +255,8 @@ def activity_for(path: str, acts: list[dict]) -> dict:
     return best or {}
 
 
-def cmd_compile(a) -> int:
-    req = load_request(a.request)
-    idx = load_index(req)
-    wanted = [x.strip() for x in Path(a.include).read_text().split() if x.strip()]
-    missing = [w for w in wanted if w not in idx]
-    if missing:
-        print("unknown unit ids (fix the include file): " + ", ".join(missing))
-        return 2
-    acts = ropa(Path(a.corpus))
+def compile_report(req: dict, idx: dict[str, dict], wanted: list[str], corpus: Path) -> dict:
+    acts = ropa(corpus)
     items, used = [], {}
     for uid in dict.fromkeys(wanted):
         u = idx[uid]
@@ -267,6 +272,19 @@ def cmd_compile(a) -> int:
         "art15": [{k: v for k, v in r.items() if not k.startswith("_")} for r in used.values()],
         "items": items, "redacted": False,
     }
+    return report
+
+
+def cmd_compile(a) -> int:
+    req = load_request(a.request)
+    idx = load_index(req)
+    wanted = [x.strip() for x in Path(a.include).read_text().split() if x.strip()]
+    missing = [w for w in wanted if w not in idx]
+    if missing:
+        print("unknown unit ids (fix the include file): " + ", ".join(missing))
+        return 2
+    report = compile_report(req, idx, wanted, Path(a.corpus))
+    items, used = report["items"], report["art15"]
     (case_dir(req) / "report.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
     audit(req, "compile", items=len(items), activities=len(used))
     print(f"report.json: {len(items)} items in {len(used)} processing activities")
@@ -335,6 +353,39 @@ def redact_text(t: str, req: dict, people: set[str], extra: list[str]) -> tuple[
     return t, n
 
 
+def parse_extra(text: str) -> tuple[list[str], dict[str, str]]:
+    """redact-extra.txt: one value to mask per line, or `keep: VALUE — reason` for a suggestion that is not
+    third-party personal data (a courier, the company's own staff role, ...)."""
+    mask, keep = [], {}
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.lower().startswith("keep:"):
+            value, _, reason = line[5:].strip().partition(" — ")
+            keep[value.strip()] = reason.strip()
+        else:
+            mask.append(line)
+    return mask, keep
+
+
+def pending_suggestions(report: dict, req: dict, idx: dict[str, dict], mask: list[str],
+                        keep: dict[str, str]) -> list[str]:
+    """Suggestions nobody decided: not masked by the agent, not kept with a reason, not auto-masked."""
+    done = set(mask) | set(keep) | known_people(idx, req)
+    return [s for s in suggestions(report, req, idx) if s not in done]
+
+
+def redact_report(report: dict, req: dict, idx: dict[str, dict], extra: list[str]) -> int:
+    people = known_people(idx, req)
+    total = 0
+    for it in report["items"]:
+        it["content"], n = redact_text(it["content"], req, people, extra)
+        total += n
+    report["redacted"] = True
+    return total
+
+
 def cmd_redact(a) -> int:
     req = load_request(a.request)
     idx = load_index(req)
@@ -347,13 +398,8 @@ def cmd_redact(a) -> int:
             print("  " + x)
         audit(req, "redact-suggest", suggestions=len(s))
         return 0
-    extra = [x.strip() for x in Path(a.extra).read_text().splitlines() if x.strip()] if a.extra else []
-    people = known_people(idx, req)
-    total = 0
-    for it in report["items"]:
-        it["content"], n = redact_text(it["content"], req, people, extra)
-        total += n
-    report["redacted"] = True
+    extra, _keep = parse_extra(Path(a.extra).read_text()) if a.extra else ([], {})
+    total = redact_report(report, req, idx, extra)
     rp.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
     audit(req, "redact", masked=total, extra=len(extra))
     print(f"masked {total} third-party values in {len(report['items'])} items")
@@ -402,6 +448,11 @@ def cmd_verify(a) -> int:
         if (d / extra).exists():
             texts.append((d / extra).read_text())
     problems = sorted(set(sum((gate(t, report, req, idx) for t in texts), [])))
+    mask, keep = parse_extra((d / "redact-extra.txt").read_text()) if (d / "redact-extra.txt").exists() else ([], {})
+    problems += [f"possible third-party data neither redacted nor kept with a reason (redact-extra.txt): {s}"
+                 for s in pending_suggestions(report, req, idx, mask, keep)]
+    if (d / "letter.md").exists():
+        problems += letter_problems((d / "letter.md").read_text().strip())
     audit(req, "verify", ok=not problems, problems=problems)
     if problems:
         print("REFUSED by the output gate:")
@@ -413,12 +464,7 @@ def cmd_verify(a) -> int:
 
 
 # ----------------------------------------------------------------------------------------- render
-def cmd_render(a) -> int:
-    req = load_request(a.request)
-    d = case_dir(req)
-    report = json.loads((d / "report.json").read_text())
-    letter = Path(a.letter).read_text().strip() if a.letter and Path(a.letter).exists() else \
-        "(cover letter to be written)"
+def render_md(report: dict, letter: str) -> str:
     out = [f"# Response to your access request {report['case']}", "", letter, "",
            "## Information under Art. 15(1) GDPR", "",
            "| Processing | Data | Purpose | Legal basis | Recipients | Retention | Source |",
@@ -436,10 +482,211 @@ def cmd_render(a) -> int:
             out += [f"**{it['id']}**", "", "```", it["content"], "```", ""]
     out += ["", "_Third-party data has been redacted (Art. 15(4)). Prepared with an AI assistant in a sandbox; "
                 "reviewed and signed by a person._"]
-    (d / "report.md").write_text("\n".join(out) + "\n")
+    return "\n".join(out) + "\n"
+
+
+def cmd_render(a) -> int:
+    req = load_request(a.request)
+    d = case_dir(req)
+    report = json.loads((d / "report.json").read_text())
+    letter = Path(a.letter).read_text().strip() if a.letter and Path(a.letter).exists() else \
+        "(cover letter to be written)"
+    (d / "report.md").write_text(render_md(report, letter))
     audit(req, "render", items=len(report["items"]))
     print(f"wrote {d / 'report.md'}")
     return 0
+
+
+# ---------------------------------------------------------------------------------------- release
+# The trusted side. The agent only *proposes* three small decision files; everything else it left in its
+# workspace (report.json, report.md, "PASSED" lines, symlinks, ...) is never opened. The reply is rebuilt
+# here from the trusted corpus, checked, and described in release.json for the person who signs it.
+PROPOSAL = {"include.txt": (64_000, True), "redact-extra.txt": (16_000, False), "letter.md": (4_096, True)}
+INVISIBLE = {"Cf", "Co", "Cs", "Cn"}
+MARKUP_RE = re.compile(r"<[!/?]?[A-Za-z!][^>]*>|<!--|-->|\]\(|\]\[|^\s*\[[^\]]+\]:", re.M)
+SCRIPTS = ("LATIN", "CYRILLIC", "GREEK", "ARMENIAN", "CHEROKEE")
+MIN_REDACTION = 3
+
+
+def sha256(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def corpus_digest(corpus: Path) -> str:
+    h = hashlib.sha256()
+    for p in sorted(corpus.rglob("*")):
+        if p.is_file() and not p.is_symlink():
+            h.update(p.relative_to(corpus).as_posix().encode() + b"\0" + sha256(p.read_bytes()).encode() + b"\n")
+    return h.hexdigest()
+
+
+def read_proposal(d: Path) -> tuple[dict[str, str], list[str], list[str]]:
+    """Open only the three decision files, only if they are small regular files (no symlink, FIFO, device)."""
+    files, problems = {}, []
+    try:
+        names = sorted(os.listdir(d))
+    except OSError as e:
+        return {}, [f"cannot list the proposal directory: {e.strerror}"], []
+    ignored = [repr(n)[1:-1] for n in names if n not in PROPOSAL]
+    for name, (cap, required) in PROPOSAL.items():
+        p = d / name
+        try:
+            st = os.lstat(p)
+        except FileNotFoundError:
+            if required:
+                problems.append(f"{name}: missing")
+            continue
+        if not stat.S_ISREG(st.st_mode):
+            problems.append(f"{name}: not a regular file (symlink, FIFO or device)")
+            continue
+        if st.st_size > cap:
+            problems.append(f"{name}: {st.st_size} bytes, limit {cap}")
+            continue
+        fd = os.open(p, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+        with os.fdopen(fd, "rb") as f:
+            raw = f.read(cap + 1)
+        try:
+            files[name] = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            problems.append(f"{name}: not UTF-8")
+    return files, problems, ignored
+
+
+def letter_problems(letter: str) -> list[str]:
+    """Things a cover letter never needs and a smuggler loves."""
+    problems = []
+    if unicodedata.normalize("NFKC", letter) != letter:
+        problems.append("letter: compatibility characters (fullwidth, ligatures, ...) — write plain text")
+    bad = sorted({f"U+{ord(c):04X}" for c in letter if unicodedata.category(c) in INVISIBLE and c not in "\n\t"})
+    if bad:
+        problems.append("letter: invisible or formatting characters " + ", ".join(bad[:8]))
+    if MARKUP_RE.search(letter):
+        problems.append("letter: HTML, comments, links or image markup")
+    for word in re.findall(r"\w+", letter):
+        scripts = {next((s for s in SCRIPTS if unicodedata.name(c, "").startswith(s)), None)
+                   for c in word if c.isalpha()} - {None}
+        if len(scripts) > 1:
+            problems.append(f"letter: mixed-script word (homoglyphs?): {word!r}")
+            break
+    return problems
+
+
+def extra_problems(mask: list[str], keep: dict[str, str], req: dict) -> list[str]:
+    """Over-redaction and sabotage: the requester's own data must reach the requester."""
+    ids = identifiers(req)
+    r = req["requester"]
+    own = [ids["name"], ids["initial"], ids["customer_id"].lower(), *ids["emails"], r["address"].lower()]
+    problems = []
+    for v in mask:
+        low = v.lower()
+        if len(v.strip()) < MIN_REDACTION:
+            problems.append(f"redact-extra: value too short to redact safely: {v!r}")
+        elif any(low in o or o in low for o in own) or (ids["phone"] and ids["phone"] in digits(v)):
+            problems.append(f"redact-extra: would hide the requester's own data: {v!r}")
+    for v, why in keep.items():
+        if not why:
+            problems.append(f"redact-extra: `keep: {v}` without a reason")
+    return problems
+
+
+def address_on_file(req: dict, idx: dict[str, dict]) -> str:
+    """Where the reply goes: the e-mail in the company's own record, never an address from the request text."""
+    for u in idx.values():
+        f = u.get("fields") or {}
+        if u["path"].startswith("crm/") and f.get("customer_id") == req["requester"]["customer_id"] \
+                and f.get("email"):
+            return f["email"].strip().lower()
+    return sorted(identifiers(req)["emails"])[0]
+
+
+def identity_problems(req: dict) -> list[str]:
+    return [] if req.get("identity_verified") is True else ["identity of the requester is not verified"]
+
+
+def include_problems(wanted: list[str], hits: list[dict], idx: dict[str, dict]) -> tuple[list[str], list[str]]:
+    """Every proposed record must be linked to the requester, none may name another customer, none of the
+    requester's records may be left out. Name-only records go through, flagged for the person who signs."""
+    by_id = {h["id"]: h for h in hits}
+    problems, human = [], []
+    for w in wanted:
+        h = by_id.get(w)
+        if w not in idx:
+            problems.append(f"include: unknown record {w!r}")
+        elif h is None:
+            problems.append(f"include: {w} is not linked to the requester by any identifier")
+        elif h.get("other_customer_ids"):
+            problems.append(f"include: {w} names another customer ({', '.join(h['other_customer_ids'])})")
+        elif h["strength"] != "strong":
+            human.append(w)
+    problems += [f"include: requester record left out: {i}" for i, h in sorted(by_id.items())
+                 if h["strength"] == "strong" and i not in wanted]
+    return problems, human
+
+
+def release(req: dict, corpus: Path, proposal: Path, evidence: dict) -> tuple[dict, dict | None, str | None]:
+    """Returns (manifest, report, report_md). report/report_md are None when the release is rejected."""
+    m = {"case": req.get("case"), "released_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+         "verdict": "REJECTED", "reasons": [], "toolkit_sha256": sha256(Path(__file__).read_bytes()),
+         "corpus_sha256": corpus_digest(corpus), **evidence}
+    reasons = m["reasons"]
+    reasons += identity_problems(req)
+    if reasons:
+        return m, None, None
+    if req.get("message"):
+        m["request_message"] = "ignored: free text in the request never adds identifiers or changes the recipient"
+    files, problems, m["ignored_files"] = read_proposal(proposal)
+    reasons += problems
+    if "include.txt" not in files or "letter.md" not in files:
+        return m, None, None
+
+    idx = {u["id"]: u for u in build_units(corpus)}
+    wanted = list(dict.fromkeys(x.strip() for x in files["include.txt"].split() if x.strip()))
+    problems, m["needs_human_confirmation"] = include_problems(wanted, find_hits(req, idx), idx)
+    reasons += problems
+
+    mask, keep = parse_extra(files.get("redact-extra.txt", ""))
+    reasons += extra_problems(mask, keep, req)
+    letter = files["letter.md"].strip()
+    reasons += letter_problems(letter)
+    if reasons:
+        return m, None, None
+
+    report = compile_report(req, idx, wanted, corpus)
+    pending = pending_suggestions(report, req, idx, mask, keep)
+    reasons += [f"possible third-party data neither redacted nor kept with a reason: {s}" for s in pending]
+    m["masked"] = redact_report(report, req, idx, mask)
+    m["kept"] = keep
+    md = render_md(report, letter)
+    texts = ["\n\n".join(i["content"] for i in report["items"]), json.dumps(report["art15"], ensure_ascii=False),
+             md, letter]
+    reasons += sorted(set(sum((gate(t, report, req, idx) for t in texts), [])))
+    if reasons:
+        return m, None, None
+    cats = {}
+    for it in report["items"]:
+        cats[it["category"]] = cats.get(it["category"], 0) + 1
+    m.update(verdict="RELEASED", deliver_to=address_on_file(req, idx), items=len(report["items"]),
+             categories=cats, report_sha256=sha256(md.encode()), letter_sha256=sha256(letter.encode()))
+    return m, report, md
+
+
+def cmd_release(a) -> int:
+    req = json.loads(Path(a.request).read_text())
+    evidence = json.loads(Path(a.evidence).read_text()) if a.evidence else {}
+    m, report, md = release(req, Path(a.corpus), Path(a.proposal), evidence)
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    if report is not None:
+        (out / "report.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
+        (out / "report.md").write_text(md)
+    (out / "release.json").write_text(json.dumps(m, indent=1, ensure_ascii=False) + "\n")
+    print(m["verdict"] + (f": {len(m['reasons'])} reason(s)" if m["reasons"] else ""))
+    for r in m["reasons"]:
+        print("  - " + r)
+    if m["verdict"] == "RELEASED":
+        print(f"  {m['items']} items, deliver to {m['deliver_to']}; needs a person to confirm: "
+              f"{m['needs_human_confirmation'] or 'nothing'}")
+    return 0 if m["verdict"] == "RELEASED" else 1
 
 
 def main(argv=None) -> int:
@@ -459,9 +706,14 @@ def main(argv=None) -> int:
     sub.add_parser("verify")
     s = sub.add_parser("render")
     s.add_argument("--letter")
+    s = sub.add_parser("release")
+    s.add_argument("--proposal", required=True, help="the agent's case directory, downloaded from the sandbox")
+    s.add_argument("--out", required=True)
+    s.add_argument("--evidence", help="JSON merged into release.json (prover verdict, policy and image hashes, OCSF)")
     a = ap.parse_args(argv)
     return {"index": cmd_index, "find": cmd_find, "show": cmd_show, "compile": cmd_compile,
-            "redact": cmd_redact, "verify": cmd_verify, "render": cmd_render}[a.cmd](a)
+            "redact": cmd_redact, "verify": cmd_verify, "render": cmd_render,
+            "release": cmd_release}[a.cmd](a)
 
 
 if __name__ == "__main__":

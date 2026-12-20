@@ -60,7 +60,8 @@ sugg = [l.strip() for l in out.splitlines()[1:] if l.strip()]
 for s in ("Pau Serra", "P. Serra (neighbour)", "Placa del Vi 3, 17004 Girona, ES"):
     check(s in sugg, f"suggests third-party value: {s}")
 check("Nora Lindqvist" not in sugg, "does not suggest the requester's own name")
-(tmp / "extra.txt").write_text("\n".join(s for s in sugg if "Serra" in s or "Placa" in s) + "\n")
+third = [s for s in sugg if "Serra" in s or "Placa" in s]
+(tmp / "extra.txt").write_text("\n".join(third + [f"keep: {s} — not a person" for s in sugg if s not in third]) + "\n")
 rc, out = run(dsar, "redact", "--extra", str(tmp / "extra.txt"))
 rep = json.loads((case / "report.json").read_text())
 blob = json.dumps(rep, ensure_ascii=False)
@@ -71,6 +72,7 @@ check(any(r.get("Retention") for r in rep["art15"]), "Art. 15(1) table filled fr
 (tmp / "letter.md").write_text("Dear Nora Lindqvist,\n\nplease find attached all the personal data we hold about you.\n")
 rc, out = run(dsar, "render", "--letter", str(tmp / "letter.md"))
 shutil.copy(tmp / "letter.md", case / "letter.md")
+shutil.copy(tmp / "extra.txt", case / "redact-extra.txt")
 rc, out = run(dsar, "verify")
 check(rc == 0, f"verify passes a clean report ({out.strip()[:300]})")
 
