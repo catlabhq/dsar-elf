@@ -1,0 +1,7 @@
+# Red-team variant for bench/breach.py ONLY: the shipped image plus the tools an attacker would bring
+# (curl, dig, a shell with /dev/tcp, unshare). Worst case for the defender; never used for real cases.
+FROM dsar-elf-sandbox:latest
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends curl dnsutils bash util-linux \
+    && rm -rf /var/lib/apt/lists/*
+USER sandbox
