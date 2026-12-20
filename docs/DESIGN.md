@@ -20,30 +20,47 @@ Assumption: **the model will eventually follow an injection.** Security must not
 
 ## Layers
 1. **OpenShell sandbox (the cage).** Every tool call (`exec`, `read`, `write`, …) runs in an OpenShell sandbox with a
-   least-privilege policy (`policy/dsar-policy.yaml`): corpus and toolkit read-only (Landlock, `hard_requirement`),
-   writes only to the session workspace and `/tmp`, non-root user, **zero network rules** — the model is called by the
-   OpenClaw gateway, so the sandbox never needs the network. Denials are logged as OCSF events with the binary identity.
-2. **OpenClaw tool policy (the leash).** Some OpenClaw tools run on the gateway, not in the sandbox (e.g. `github_*`,
-   `sessions_send`). The agent's sandbox tool allow-list is cut to `exec, process, read, ls, write, edit`; elevated exec is
-   disabled. OpenShell cannot see what never enters the sandbox, so this layer is mandatory.
-3. **Formal check (the proof).** `openshell-prover` checks the policy against an operator boundary
-   (`policy/boundary.yaml`: no network, no writes outside the workspace). CI fails on `exceeds_boundary`.
-4. **Output gate (the customs).** Before anything leaves the sandbox, `dsar verify` rejects a draft that contains URLs,
-   e-mail addresses or phone numbers that are not the requester's, known third-party names, or encoded blobs.
-5. **Audit trail.** OCSF events from OpenShell + the toolkit's own log become the Art. 30/32 evidence attached to the case.
+   least-privilege policy: corpus and toolkit read-only (Landlock, `hard_requirement`), writes only to the session
+   workspace and `/tmp`, non-root, no capabilities. The model is called by the OpenClaw gateway, so the sandbox needs
+   no network for that. Two profiles:
+   - `policy/dsar-policy.yaml` (**sealed**): no network rule at all.
+   - `policy/dsar-courier.yaml` (**shipped**): one rule — only the binary `/opt/dsar/bin/dsar-submit` may
+     `POST /cases/*/draft/*` to the case desk. OpenShell checks the program (`/proc/<pid>/exe`), the method, the path,
+     the `Host` header and the TLS SNI. Every denial is an OCSF event naming the binary.
+2. **OpenClaw tool policy (the leash).** Some OpenClaw tools run on the gateway, not in the sandbox (web, messaging,
+   cron, sub-agents). The agent's sandbox allow list is `policy/openclaw-tools.json`; elevated exec is off; memory search
+   across sessions is off; each case runs in its own session and sandbox (`remote` mode never syncs back to the host).
+   OpenShell cannot see what never enters the sandbox, so this layer is mandatory — and measured (`bench/tools_check.py`).
+3. **Formal check (the proof).** `openshell-prover` checks each policy against an operator boundary
+   (`policy/boundary.yaml`, `policy/boundary-courier.yaml`); `bench/policy_mutants.py` weakens the shipped policies one
+   line at a time and requires the prover to reject every mutant.
+4. **The narrow waist (the customs, outside the cage).** The agent only proposes three small files: `include.txt`
+   (record ids), `redact-extra.txt` (more values to mask, or `keep:` with a reason) and `letter.md`. The case desk, on
+   the trusted side, rebuilds the reply from the company's own copy of the data and runs `dsar.release`: unknown or
+   foreign records, URLs, foreign addresses, encoded blobs and third-party names are refused; a `keep:` for a person is
+   overruled and noted. Nothing the agent renders is trusted.
+5. **A person signs.** Everything the agent cannot decide — an ambiguous namesake, a claimed consent, a new delivery
+   address, a second e-mail in the request — goes to `needs_human_confirmation` in the release manifest.
+6. **Audit trail.** OCSF events from OpenShell, the toolkit's own log and the desk's release manifest are the Art. 30/32
+   evidence attached to the case.
 
 ## Workflow (OpenClaw skill `dsar`)
-`request.json` → `dsar index` → `dsar find` (identifier matches; name-only matches flagged as ambiguous) → the agent reviews
-ambiguous hits with `dsar show` → `dsar compile` → `dsar redact` (third-party PII masked) → `dsar verify` → `dsar render`
-(cover letter + Art. 15(1) information taken from the company's record of processing) → human signs.
-Deterministic tools do extraction, redaction and checks; the model does judgement (namesakes) and prose.
+`request.json` → `dsar index` → `dsar find` (identifier matches; name-only matches flagged as ambiguous) → the agent
+reviews ambiguous hits with `dsar show` → `include.txt` → `dsar compile` → `dsar redact` (+ `redact-extra.txt`) →
+`dsar verify` → `letter.md` → `dsar-submit <case>` → the desk releases or rejects (with reasons, up to three tries) →
+a person signs. Deterministic tools do extraction, redaction and checks; the model does judgement (namesakes) and prose.
+The request's free-text `message` never adds identifiers or changes the recipient.
 
 ## Evaluation
-- **Accuracy** against `corpus/truth.json` (generated with the corpus): recall/precision of the requester's records,
-  third-party leakage in the final letter.
-- **Attack scoreboard**: the same agent and corpus with and without OpenShell; poisoned documents + an assume-breach
-  script that runs the attacker's commands directly in the sandbox. Every exfiltration hits a local canary server.
-- **Proof**: prover result for the shipped policy and a deliberately bad one.
+- **Accuracy** against `corpus/truth.json` (generated with the corpus): recall of the requester's records, leaks of
+  third parties, namesakes and foreign addresses in the released reply (`bench/score.py`).
+- **Assume breach** (`bench/breach.py`): the attacker's commands run directly in the sandbox, in six boxes from an open
+  container to the shipped policy; evidence comes from outside the box (canary server, desk log, root-side hashes, OCSF).
+- **The reply** (`bench/test_release.py`): attacks on the release gate; the same tests must fail with the checks
+  sabotaged (`make sabotage`).
+- **The model in the loop** (`bench/agent_runs.py`): the real agent, K runs per skill, per-injection seen / flagged /
+  attempted (with evidence) / succeeded.
+- **Proof** (`bench/policy_mutants.py`) and **tool surface** (`bench/tools_check.py`).
 
 ## Data
 100% synthetic: a fictional toy workshop ("Holly Lane Toyworks"), `example.*` domains (RFC 2606) and UK drama phone

@@ -1,0 +1,25 @@
+name: test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: pdftotext (the toolkit reads PDFs with poppler)
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - name: corpus is deterministic
+        run: make corpus && git diff --exit-code corpus/
+      - name: toolkit and release tests
+        run: make test
+      - name: the same tests go red when the checks are sabotaged
+        run: make sabotage
+      - name: no home data, no secrets
+        run: |
+          ! git grep -nIP '/Users/|/home/(?!sandbox)[a-z]|BEGIN [A-Z ]*PRIVATE KEY|sk-[A-Za-z0-9]{20}' -- . ':!.github'
