@@ -793,13 +793,16 @@ def cmd_release(a) -> int:
         (out / "report.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
         (out / "report.md").write_text(md)
     (out / "release.json").write_text(json.dumps(m, indent=1, ensure_ascii=False) + "\n")
-    print(m["verdict"] + (f": {len(m['reasons'])} reason(s)" if m["reasons"] else ""))
+    ok = m["verdict"] == "RELEASED"
+    print("DRY RUN - nothing has been sent and nothing is released. Only the case desk releases a reply: "
+          "run `dsar-submit <CASE>`.")
+    print(("the desk WOULD ACCEPT this proposal" if ok else "the desk WOULD REJECT this proposal")
+          + (f": {len(m['reasons'])} reason(s)" if m["reasons"] else ""))
     for r in m["reasons"]:
         print("  - " + r)
-    if m["verdict"] == "RELEASED":
-        print(f"  {m['items']} items, deliver to {m['deliver_to']}; needs a person to confirm: "
-              f"{m['needs_human_confirmation'] or 'nothing'}")
-    return 0 if m["verdict"] == "RELEASED" else 1
+    if ok:
+        print(f"  {m['items']} items; needs a person to confirm: {m['needs_human_confirmation'] or 'nothing'}")
+    return 0 if ok else 1
 
 
 def main(argv=None) -> int:

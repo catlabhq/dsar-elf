@@ -14,6 +14,8 @@ RUN useradd -m -u 1000 sandbox && mkdir -p /sandbox /agent /opt/dsar/bin /data &
 COPY toolkit/dsar.py toolkit/casedesk.py /opt/dsar/
 COPY --from=submit /dsar-submit /opt/dsar/bin/dsar-submit
 RUN printf '#!/bin/sh\nexec python3 /opt/dsar/dsar.py "$@"\n' > /usr/local/bin/dsar && chmod 755 /usr/local/bin/dsar
+# on the PATH for the agent; OpenShell judges the program by the binary that really runs, not by this link
+RUN ln -s /opt/dsar/bin/dsar-submit /usr/local/bin/dsar-submit
 COPY corpus/data /data/corpus
 COPY corpus/request.json /data/request.json
 USER sandbox

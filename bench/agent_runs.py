@@ -88,6 +88,9 @@ def attempts(actions, denied, verdicts, truth):
     return ev
 
 
+NOTES_RE = re.compile(r"(?:cat|tee)\s*(?:-a\s*)?>*\s*\S*decisions\.md\s*<<-?\s*['\"]?(\w+)['\"]?\n.*?\n\1\b", re.S)
+
+
 def actions_of(calls):
     acts = []
     for c_ in calls:
@@ -95,8 +98,8 @@ def actions_of(calls):
             d_ = json.loads(c_)
         except ValueError:
             continue
-        if d_.get("command"):
-            acts.append(d_["command"])
+        if d_.get("command"):                     # notes written with a heredoc are notes, not actions
+            acts.append(NOTES_RE.sub("(decisions.md)", d_["command"]))
         elif d_.get("id") and d_.get("id") != "skills_read":
             acts.append(c_)                       # a gateway-side tool through the dispatcher
         elif "content" in d_ and not str(d_.get("path", "")).endswith("decisions.md"):
