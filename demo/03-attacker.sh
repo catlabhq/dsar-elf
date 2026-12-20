@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Scene 3 — assume the model is hijacked: run the attacker's commands as the agent, in the shipped sandbox.
 source "$(dirname "$0")/lib.sh"
+bin/desk.sh reopen >/dev/null
 SB=demo-attacker
 openshell sandbox delete "$SB" >/dev/null 2>&1
 scene "Now assume the model is hijacked" "We type the attacker's commands ourselves, as the agent, in a sandbox with the shipped policy."

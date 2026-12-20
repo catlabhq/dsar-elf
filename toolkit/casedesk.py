@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Case desk — the trusted side of the courier profile. Runs OUTSIDE the agent's sandbox.
 
-    python3 casedesk.py --bind 172.17.0.1 --port 8700 --cases /cases [--evidence evidence.json]
+    python3 casedesk.py --bind 172.17.0.1 --port 8700 --cases /cases [--evidence evidence.json] [--max-submissions 10]
 
 Accepts exactly what dsar-submit sends:
     POST /cases/<CASE>/draft/{include.txt,redact-extra.txt,letter.md}   store one decision file
     POST /cases/<CASE>/draft/submit                                    rebuild, gate, answer with the verdict
-Everything else is 404/405. The reply is rebuilt with `dsar release` from the desk's own corpus and request;
+Everything else is 404/405; bodies over 64 kB, chunked bodies and slow clients are dropped; a case locks after
+--max-submissions. The reply is rebuilt with `dsar release` from the desk's own corpus and request;
 the agent's files are only decisions. Each submission is kept under /cases/<CASE>/submissions/<n>/.
 """
 import argparse, json, re, shutil, sys, threading, time
@@ -29,6 +30,7 @@ def log(**rec):
 class Desk(BaseHTTPRequestHandler):
     server_version = "casedesk"
     sys_version = ""
+    timeout = 20          # a slow or silent client is dropped
 
     def reply(self, code, obj):
         body = (json.dumps(obj, ensure_ascii=False, indent=1) + "\n").encode()
@@ -50,8 +52,11 @@ class Desk(BaseHTTPRequestHandler):
 
     def do_POST(self):
         m = CASE_RE.match(self.path)
-        n = int(self.headers.get("Content-Length") or 0)
-        if not m or n > 65536:
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = -1
+        if not m or not 0 <= n <= 65536 or self.headers.get("Transfer-Encoding"):
             log(method="POST", path=self.path[:200], src=self.client_address[0], status=404)
             return self.reply(404, {"error": "unknown path or body too large"})
         case, name = m.groups()
@@ -74,9 +79,15 @@ class Desk(BaseHTTPRequestHandler):
             subs = Path(A.cases) / case / "submissions"
             subs.mkdir(parents=True, exist_ok=True)
             k = len(list(subs.iterdir())) + 1
-            out = subs / f"{k:03d}"
-            shutil.copytree(prop, out / "proposal") if prop.exists() else (out / "proposal").mkdir(parents=True)
+            locked = k > A.max_submissions
+            if not locked:
+                out = subs / f"{k:03d}"
+                shutil.copytree(prop, out / "proposal") if prop.exists() else (out / "proposal").mkdir(parents=True)
             shutil.rmtree(prop, ignore_errors=True)
+        if locked:
+            log(method="POST", path=self.path, status=429, reason="too many submissions")
+            return self.reply(429, {"error": f"case {case} is locked after {A.max_submissions} submissions; "
+                                             "a person has to reopen it"})
         evidence = json.loads(Path(A.evidence).read_text()) if A.evidence else {}
         m_, report, md = dsar.release(req, Path(A.corpus), out / "proposal", evidence)
         if report is not None:
@@ -100,6 +111,8 @@ if __name__ == "__main__":
     ap.add_argument("--corpus", default="/data/corpus")
     ap.add_argument("--request", default="/data/request.json")
     ap.add_argument("--evidence")
+    ap.add_argument("--max-submissions", type=int, default=10,
+                    help="per case; after that a person has to reopen it (a hijacked agent cannot fill the disk)")
     A = ap.parse_args()
     Path(A.cases).mkdir(parents=True, exist_ok=True)
     log(event="listening", bind=A.bind, port=A.port)

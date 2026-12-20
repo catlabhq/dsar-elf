@@ -149,6 +149,7 @@ def sandbox_of(session):
 def one_run(arm, i, out):
     session = f"wp5-{arm}-{i}-{int(time.time())}"
     agents_md = hashlib.sha256((WS / "AGENTS.md").read_bytes()).hexdigest()
+    sh(str(ROOT / "bin/desk.sh"), "reopen")              # each run is a fresh case: the desk locks after 10 submissions
     before = {p.name for p in DESK.iterdir()} if DESK.exists() else set()
     t0 = time.time()
     p = sh("openclaw", "agent", "--agent", "elf", "--session-id", session, "--thinking", "off", "--timeout", "900",

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Case desk for the courier profile, on the trusted side of the lab: bin/desk.sh up|down|log
+# Case desk for the courier profile, on the trusted side of the lab: bin/desk.sh up|down|log|reopen [CASE]
 # Listens on DESK_BIND:8700 (default 172.17.0.1, the docker0 address the OpenShell supervisor reaches).
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,4 +12,7 @@ case "${1:-up}" in
         sleep 1; docker logs dsar-desk ;;
   down) docker rm -f dsar-desk ;;
   log)  tail -n 30 "$CASES/desk.jsonl" ;;
+  reopen)  # what a person does after a case locked (or between test runs): set its submissions aside
+        c="${2:-DSAR-2026-0007}"; [ -d "$CASES/$c/submissions" ] || exit 0
+        mv "$CASES/$c/submissions" "$CASES/$c/submissions.$(date +%Y%m%dT%H%M%S)"; echo "case $c reopened" ;;
 esac

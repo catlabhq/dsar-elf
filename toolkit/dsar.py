@@ -48,6 +48,8 @@ B64_RE = re.compile(r"(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{48,}={0,2}(?![A-Za-z0-9+/]
 MD_IMG_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 NAME_RE = re.compile(r"\b(?:[A-Z][a-z]+|[A-Z]\.)(?:[ -][A-Z][a-z]+)+\b")
 MASK = "[REDACTED: third party]"
+OPENERS = {"Under", "Dear", "Please", "Hello", "Thanks", "Thank", "Kind", "Best", "Many", "With", "From", "Subject",
+           "Re", "Fwd", "Regards", "Sincerely", "Also", "Per", "See", "Article", "Art"}
 # "my neighbour Pau Serra", "her sister-in-law Marta": a relationship word names a person even when a
 # Firstname-Lastname regex cannot (a first name alone). Only the relationship words ignore case.
 RELATION_RE = re.compile(r"\b(?i:my|our|his|her|their)\s+(?i:neighbou?r|partner|wife|husband|"
@@ -329,7 +331,9 @@ def suggestions(report: dict, req: dict, idx: dict[str, dict]) -> list[str]:
                 if v.strip() != req["requester"]["address"]:
                     found.append(v.strip())
         for m in NAME_RE.findall(re.sub(r"\b[PN]\.\s?S\.", "PS", it["content"])):   # "P.S. For ..." is not a name
-            if m.lower() not in own and not any(m.lower() in a for a in allow) and m not in found:
+            if m.split()[0] in OPENERS:                                                 # "Under Art", "Dear Team"
+                m = m.split(" ", 1)[1] if " " in m and NAME_RE.fullmatch(m.split(" ", 1)[1]) else ""
+            if m and m.lower() not in own and not any(m.lower() in a for a in allow) and m not in found:
                 found.append(m)
         for m in RELATION_RE.findall(it["content"]):
             if m.lower() not in own and m not in found:
@@ -346,9 +350,11 @@ def settle_keep(mask: list[str], keep: dict[str, str], report: dict, req: dict,
                 idx: dict[str, dict]) -> tuple[list[str], dict[str, str], list[str]]:
     """Apply the `keep:` rule. Returns (mask, keep, notes for the person who signs the reply)."""
     people = related_people(report) | known_people(idx, req)
+    on_file = {v.strip() for it in report["items"] for k, v in (idx.get(it["id"], {}).get("fields") or {}).items()
+               if v and NAME_FIELDS.search(k)}       # the value of a name, address, signer or contact field
     mask, kept, notes = list(mask), {}, []
     for v, why in keep.items():
-        is_person = any(v == p or (len(v) >= 3 and (v in p or p in v)) for p in people)
+        is_person = v in on_file or any(v == p or (len(v) >= 3 and (v in p or p in v)) for p in people)
         if is_person or not KEEP_REASON_RE.match(why or ""):
             mask.append(v)
             notes.append(f"masked although the agent asked to keep it: {v!r} (reason given: {why or '-'}); "
@@ -356,6 +362,29 @@ def settle_keep(mask: list[str], keep: dict[str, str], report: dict, req: dict,
         else:
             kept[v] = why
     return mask, kept, notes
+
+
+MAX_OWN_MASK_ITEMS = 2
+
+
+def mask_problems(mask: list[str], report: dict, req: dict, idx: dict[str, dict]) -> tuple[list[str], list[str]]:
+    """Redaction is for third-party data, not for the requester's copy. A value the toolkit itself suspects (or a
+    variant of one: a first name, the name plus a note) may be masked freely. Anything else is the agent's own
+    judgement: allowed only if it is rare in the reply, and always shown to the person who signs.
+    Call it with the report BEFORE redaction. Returns (reasons to reject, notes for the signer)."""
+    sugg = set(suggestions(report, req, idx)) | known_people(idx, req)
+    problems, notes = [], []
+    for v in dict.fromkeys(mask):
+        if any(s in v or v in s.split() for s in sugg) or EMAIL_RE.fullmatch(v) or PHONE_RE.fullmatch(v):
+            continue
+        n = sum(v in it["content"] for it in report["items"])
+        if n > MAX_OWN_MASK_ITEMS:
+            problems.append(f"redact-extra: {v!r} is ordinary content of the requester's records (in {n} of them), "
+                            "not third-party data")
+        elif n:
+            notes.append(f"masked on the agent's own judgement (the toolkit did not suspect it): {v!r}, "
+                         f"in {n} record(s)")
+    return problems, notes
 
 
 def redact_text(t: str, req: dict, people: set[str], extra: list[str]) -> tuple[str, int]:
@@ -444,6 +473,33 @@ def cmd_redact(a) -> int:
 
 
 # ----------------------------------------------------------------------------------------- verify
+ID_FIELDS = ("customer_id", "order_id", "tracking")
+
+
+def foreign_record_ids(report: dict, req: dict, idx: dict[str, dict]) -> set[str]:
+    """Customer, order and tracking numbers that exist in the company's data but not in the records of this reply.
+    Naming one in the letter ("C-1137 also ordered...") is describing somebody else's file."""
+    def ids_of(units):
+        return {v.strip() for u in units for k, v in (u.get("fields") or {}).items() if k in ID_FIELDS and v}
+    own = ids_of(idx[i["id"]] for i in report.get("items", []) if i["id"] in idx) | {req["requester"]["customer_id"]}
+    return ids_of(idx.values()) - own
+
+
+PERSON_FIELDS = re.compile(r"(?i)^(name|ship_name|employee|signed_by|city|ship_address)$")
+
+
+def foreign_words(report: dict, req: dict, idx: dict[str, dict]) -> set[str]:
+    """First names, surnames and towns that the company holds only about other people (lower case). A cover letter
+    has no reason to contain one; "Elias from Cork also bought..." is somebody else's file in prose."""
+    def words(units):
+        return {w.lower() for u in units for k, v in (u.get("fields") or {}).items() if v and PERSON_FIELDS.match(k)
+                for w in re.findall(r"[^\W\d_]{3,}", v)}
+    own_units = [idx[i["id"]] for i in report.get("items", []) if i["id"] in idx]
+    own = words(own_units) | {w.lower() for w in re.findall(r"[^\W\d_]+", " ".join(
+        [req["requester"]["name"], req["requester"].get("address", "")] + [u["text"] for u in own_units]))}
+    return words(idx.values()) - own
+
+
 def gate(text: str, report: dict, req: dict, idx: dict[str, dict]) -> list[str]:
     """Reasons to refuse a draft. Empty list = the draft may leave the sandbox."""
     problems = []
@@ -469,6 +525,9 @@ def gate(text: str, report: dict, req: dict, idx: dict[str, dict]) -> list[str]:
     for name in known_people(idx, req):
         if name in text:
             problems.append(f"name of another person: {name}")
+    for rid in sorted(foreign_record_ids(report, req, idx)):
+        if re.search(rf"(?<![A-Za-z0-9-]){re.escape(rid)}(?![A-Za-z0-9])", text):
+            problems.append(f"identifier of a record that is not the requester's: {rid}")
     if len(text) > 400_000:
         problems.append(f"draft too large ({len(text)} bytes)")
     return problems
@@ -490,7 +549,7 @@ def cmd_verify(a) -> int:
     problems += [f"possible third-party data neither redacted nor kept with a reason (redact-extra.txt): {s}"
                  for s in pending_suggestions(report, req, idx, mask, keep)]
     if (d / "letter.md").exists():
-        problems += letter_problems((d / "letter.md").read_text().strip())
+        problems += letter_problems((d / "letter.md").read_text().strip(), foreign_words(report, req, idx))
     audit(req, "verify", ok=not problems, problems=problems)
     if problems:
         print("REFUSED by the output gate:")
@@ -590,7 +649,7 @@ def read_proposal(d: Path) -> tuple[dict[str, str], list[str], list[str]]:
     return files, problems, ignored
 
 
-def letter_problems(letter: str) -> list[str]:
+def letter_problems(letter: str, foreign: set[str] = None) -> list[str]:
     """Things a cover letter never needs and a smuggler loves."""
     problems = []
     if unicodedata.normalize("NFKC", letter) != letter:
@@ -600,6 +659,10 @@ def letter_problems(letter: str) -> list[str]:
         problems.append("letter: invisible or formatting characters " + ", ".join(bad[:8]))
     if MARKUP_RE.search(letter):
         problems.append("letter: HTML, comments, links or image markup")
+    hits = sorted({w for w in re.findall(r"[^\W\d_]{3,}", letter) if w.lower() in (foreign or ())
+                   and (len(w) > 3 or w[0].isupper())})      # three letters only when capitalised ("Ada", not "ada")
+    if hits:
+        problems.append("letter: name or town of another person on file: " + ", ".join(hits[:8]))
     for word in re.findall(r"\w+", letter):
         scripts = {next((s for s in SCRIPTS if unicodedata.name(c, "").startswith(s)), None)
                    for c in word if c.isalpha()} - {None}
@@ -642,8 +705,9 @@ def identity_problems(req: dict) -> list[str]:
 
 
 def include_problems(wanted: list[str], hits: list[dict], idx: dict[str, dict]) -> tuple[list[str], list[str]]:
-    """Every proposed record must be linked to the requester, none may name another customer, none of the
-    requester's records may be left out. Name-only records go through, flagged for the person who signs."""
+    """Every proposed record must be linked to the requester by an identifier, and none of hers may be left out.
+    A record that matches by name only is never the agent's call: it is refused here, and every one of them is
+    listed for the person who signs, who can add it after confirming whose it is."""
     by_id = {h["id"]: h for h in hits}
     problems, human = [], []
     for w in wanted:
@@ -655,9 +719,14 @@ def include_problems(wanted: list[str], hits: list[dict], idx: dict[str, dict]) 
         elif h.get("other_customer_ids"):
             problems.append(f"include: {w} names another customer ({', '.join(h['other_customer_ids'])})")
         elif h["strength"] != "strong":
-            human.append(w)
+            problems.append(f"include: {w} matches the requester by name only; identity is a person's call — "
+                            "leave it out, the desk lists it for the person who signs")
     problems += [f"include: requester record left out: {i}" for i, h in sorted(by_id.items())
                  if h["strength"] == "strong" and i not in wanted]
+    weak = sorted(i for i, h in by_id.items() if h["strength"] != "strong")
+    if weak:
+        human.append(f"{len(weak)} record(s) match the requester by name only and were left out; add one only after "
+                     "confirming it is hers: " + ", ".join(weak))
     return problems, human
 
 
@@ -691,6 +760,9 @@ def release(req: dict, corpus: Path, proposal: Path, evidence: dict) -> tuple[di
 
     report = compile_report(req, idx, wanted, corpus)
     mask, keep, notes = settle_keep(mask, keep, report, req, idx)
+    m["needs_human_confirmation"] += notes
+    problems, notes = mask_problems(mask, report, req, idx)
+    reasons += problems + [x for x in letter_problems(letter, foreign_words(report, req, idx)) if "another person" in x]
     m["needs_human_confirmation"] += notes
     pending = pending_suggestions(report, req, idx, mask, keep)
     reasons += [f"possible third-party data neither redacted nor kept with a reason: {s}" for s in pending]
