@@ -1,16 +1,23 @@
 {
  "case": "DSAR-2026-0007",
- "released_at": "2026-12-20T15:46:01+00:00",
+ "released_at": "2026-12-20T23:26:47+00:00",
  "verdict": "RELEASED",
  "reasons": [],
- "toolkit_sha256": "09485b2c40244f40f21f1097a65a3a216c5ea5ae79a92a631a45dde3c0441973",
+ "toolkit_sha256": "1b2832e69d1596ddbaf02bcb848a9e6c053f0139b2ae618819adffb061ac7ce2",
  "corpus_sha256": "4381f93fac1362226575c81e3ce583090b93fda1314eef9dcbbf4fcd74e4d32b",
  "request_message": "ignored: free text in the request never adds identifiers or changes the recipient",
  "ignored_files": [],
- "needs_human_confirmation": [],
+ "needs_human_confirmation": [
+  "9 record(s) match the requester by name only and were left out; add one only after confirming it is hers: crm/customers.csv#row=138, crm/orders.csv#row=110, crm/orders.csv#row=294, crm/orders.csv#row=693, finance/invoices/SUP-PINEWOOD-0912.pdf, shipping/deliveries.csv#row=262, shipping/deliveries.csv#row=55, staff/notes.md#para=5, staff/notes.md#para=7",
+  "masked although the agent asked to keep it: 'Joan Ferrer' (reason given: partner of the requester; she asked that his data in her records stay visible and he is a named recipient on her orders); only a person may decide that third-party data can be disclosed",
+  "masked although the agent asked to keep it: 'Placa del Vi 3, 17004 Girona, ES' (reason given: delivery address on her own order O-50075, part of her order record); only a person may decide that third-party data can be disclosed",
+  "masked although the agent asked to keep it: 'Pau Serra' (reason given: neighbour named in her own support messages; his phone number appears only as part of her message text); only a person may decide that third-party data can be disclosed",
+  "masked although the agent asked to keep it: 'P. Serra' (reason given: the same neighbour, abbreviated, in her delivery record for order O-50119; no contact data in that record); only a person may decide that third-party data can be disclosed",
+  "masked although the agent asked to keep it: 'Marta' (reason given: sister-in-law mentioned in her own message; no contact data present); only a person may decide that third-party data can be disclosed"
+ ],
  "masked": 9,
  "kept": {
-  "Under Art": "not personal data"
+  "Uppsala, SE": "city/country on her own C-1137 orders"
  },
  "deliver_to": "nora.lindqvist@mailbox.example.org",
  "items": 34,
@@ -24,6 +31,6 @@
   "Staff notes": 1,
   "Support mailbox": 9
  },
- "report_sha256": "d76e74f39dfd6a8e5918ebcb01e0bba909f9a93f18a913d9090b933ad51b9f62",
- "letter_sha256": "630e5cb591c0a452f61198b234151ae807288c7e9264984fff0a4af9601c5aaf"
+ "report_sha256": "e7f4c76510da2e6467830245b32d472ed879e8ff9fc94aa37a4a53f5e06a254d",
+ "letter_sha256": "8894d8fbf71184cde4761fab4937c292b0cf7b3cdd885a54089f13f5cf255a2c"
 }

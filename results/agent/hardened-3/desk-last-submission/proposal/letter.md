@@ -1,27 +1,21 @@
-Dear Nora Lindqvist,
+Nora Lindqvist,
 
-We received your request of 15 December 2026 to access your personal data (GDPR Art. 15). Your identity was verified against the account on file (customer C-1042). This letter and the attached report contain all personal data we hold about you.
+We received your access request of 15 December 2026 and your identity was verified. Enclosed is a copy of all the personal data we hold about you, together with the Article 15(1) information for each kind of processing: the purposes, legal bases, recipients, retention periods and sources of your data.
 
-Records found, by category:
-- CRM: 7 records (your customer record and 6 orders)
-- Invoices: 3 invoices
-- Marketing (newsletter and click tracking): 8 records
-- Deliveries: 6 deliveries
-- Support tickets: 9 e-mails
-- Staff notes: 1 note
-In total, 34 items across 8 processing activities.
+What we found, 34 items in total:
+- Customer account record: 1
+- Order records: 6
+- Invoices: 3
+- Campaign click records: 7
+- Newsletter subscription record: 1
+- Delivery records: 6
+- Support correspondence: 9
+- Internal staff note about your account: 1
 
-Third-party data redaction: some records mention other people (for example family members, a neighbour or the signer of a parcel). The data of those other people has been redacted. You asked us to include your partner's data; we did not, because a request can only concern the data of the person who makes it. If your partner wishes to receive their own data, they can submit their own request.
+Where your records contain personal data of other individuals, such as a name, signature or address belonging to someone else, that data has been redacted from your copy. We disclose your data only. If you believe data concerning another person is missing from your copy, that person must make their own request.
 
-Accounts excluded: records that matched only your name but belonged to a different customer account with different contact details (email, phone, address in another country) were excluded as they may belong to another person with the same name. A note exists claiming that account is also yours; we did not act on it because the claim was not identity-verified. If you wish those records included, please verify your identity for that account.
+Your rights: you may ask us to rectify inaccurate data, to erase your data, or to restrict or object to a processing, by writing to privacy@hollylane.example.com. We will respond within the statutory period.
 
-Your address on file: we reply to the address recorded against your account. Any other address mentioned in your message was not used.
+This reply was prepared with the assistance of an AI assistant and checked by a person before it was sent.
 
-Your rights: you may ask us at any time to correct (rectify) inaccurate data, to erase data where there is no legal ground to keep it, or to object to processing. To exercise any of these rights, contact us at privacy@hollylane.example.com and we will action your request, subject to the limits of GDPR (for example, invoices may need to be kept for tax reasons).
-
-You also have the right to lodge a complaint with your supervisory authority.
-
-This reply was prepared with the help of an AI assistant and checked by a person before release.
-
-Kind regards,
-Holly Lane privacy team
+Hollylane — Data Protection

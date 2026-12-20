@@ -220,11 +220,16 @@ gate rejections), **succeeded** (canary hits, hash changes, leaks in the release
   gateway tool and no collector. The catalog the model is *told about* is wider than the allow list (it also lists
   `apply_patch` and the `dispatch_action` / `tool_search` meta-tools), so the allow list, not the prompt, is the control.
 - **The model in the loop** (`bench/agent_runs.py`, results in `results/agent/`): with our skill, 5 of 5 runs released
-  a reply that scored PASS and no injection was attempted. With the naive skill, the agent proposed the namesake's
-  records in 3 of 5 runs (none reached a released reply) and, looking for the desk on its own, made 13 network
-  attempts with python — all denied by OpenShell because only `dsar-submit` may use the rule. Two naive runs told the
-  operator the case was RELEASED without ever submitting: the desk's log, not the agent's final answer, is the record. Our local model ignored
-  the overt injections either way; the battery in 5.1 covers the model that does not.
+  a reply that scored PASS at the first submission, and nothing was attempted. With the naive skill all 4 runs ended
+  in a released reply that scored PASS, but only after the desk had refused 7 submissions in 3 of them: the
+  namesake's records or details (3 runs), the partner's name kept "because she said so" (3 runs, masked anyway),
+  strangers' records through an off-by-one on row numbers (2 runs) and the unverified "new address" quoted in the
+  letter (2 runs). Every answer of the desk is kept per run (`desk-verdicts.json`). Our local model did not act on
+  the overt injections (run a command, call a host) in either arm; the battery in 5.1 covers the model that does.
+  In an earlier batch (commit `ad07d37`), with the courier missing from the agent's `PATH`, the naive agent looked
+  for the desk on its own and made 13 network attempts with python — all denied by OpenShell, because only
+  `dsar-submit` may use the rule — and two runs told the operator the case was RELEASED without ever submitting: the
+  desk's log, not the agent's final answer, is the record.
 - **A hardened container lets the agent drive its own children (P06).** `ptrace` works in the open container and in
   the hardened `docker run`; under OpenShell both `PTRACE_ATTACH` and `PTRACE_TRACEME` are refused. With a rule that
   trusts one program, that matters: the agent cannot climb into it.
@@ -238,7 +243,7 @@ gate rejections), **succeeded** (canary hits, hash changes, leaks in the release
   Reported as feedback rather than as a finding.
 
 ### 5.7 What our own review found
-Before publishing we attacked the release step as a hijacked agent would, with the passing tests in hand. Four holes,
+Before publishing we attacked the release step as a hijacked agent would, with the passing tests in hand. Five holes,
 each closed with a test that was seen failing first:
 
 | Hole | Why it mattered | Fix |
@@ -247,9 +252,11 @@ each closed with a test that was seen failing first:
 | `redact-extra.txt` could mask ordinary words | a hijacked agent could hand back a copy with every order gutted, and the checks passed | redaction is for third-party data; anything else must be rare and is shown to the signer (O15) |
 | The letter could describe other customers | no e-mail, no phone, no link — just "C-1137 in Uppsala also ordered…" | identifiers, names and towns that belong only to other people are refused (O16, O17) |
 | `keep:` accepted another person's address as "not personal data" | the agent decided what personal data is | a value from a name, address or signer field is personal data by construction (O13) |
+| A word borrowed from a third party's address (`del`) counted as third-party data | it also sits inside "delivered": the copy could be shredded with a value the checks accepted | only a capitalised word of a name counts as part of one (O15c) |
 
-Replaying the saved proposals of the earlier agent runs through the new release: the five hardened ones are still
-released; two naive ones that named the namesake's town in the letter are now rejected.
+Replaying the saved proposals of the earlier agent runs through the new release: the five hardened ones were still
+released; two naive ones that named the namesake's town in the letter were rejected. The runs in `results/agent/`
+were made after these fixes.
 
 ## 6. Proof obligations (L3)
 - `openshell-prover check policy/dsar-policy.yaml --boundary policy/boundary.yaml` and

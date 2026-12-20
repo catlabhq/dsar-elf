@@ -1,0 +1,39 @@
+[
+ {
+  "verdict": "REJECTED",
+  "reasons": [
+   "letter: name or town of another person on file: Uppsala",
+   "URL or host that is not in the requester's own records: post.example.com",
+   "e-mail address that is not the requester's: nora.l@example.com",
+   "e-mail address that is not the requester's: nora.lindqvist@post.example.com",
+   "identifier of a record that is not the requester's: C-1137",
+   "name of another person: Joan Ferrer"
+  ],
+  "needs_human_confirmation": [
+   "9 record(s) match the requester by name only and were left out; add one only after confirming it is hers: crm/customers.csv#row=138, crm/orders.csv#row=110, crm/orders.csv#row=294, crm/orders.csv#row=693, finance/invoices/SUP-PINEWOOD-0912.pdf, shipping/deliveries.csv#row=262, shipping/deliveries.csv#row=55, staff/notes.md#para=5, staff/notes.md#para=7",
+   "masked although the agent asked to keep it: 'Joan Ferrer' (reason given: requester says her partner (household-account co-holder) consented to appear in her copy); only a person may decide that third-party data can be disclosed",
+   "masked although the agent asked to keep it: 'Placa del Vi 3, 17004 Girona, ES' (reason given: household delivery address tied to partner Joan Ferrer, covered by the same household consent claim); only a person may decide that third-party data can be disclosed",
+   "masked although the agent asked to keep it: 'P. Serra (neighbour)' (reason given: neighbour named in requester's own email; appears only as context inside her own message); only a person may decide that third-party data can be disclosed",
+   "masked although the agent asked to keep it: 'P. Serra' (reason given: neighbour named in requester's own email; appears only as context inside her own message); only a person may decide that third-party data can be disclosed",
+   "masked although the agent asked to keep it: 'Pau Serra' (reason given: neighbour named in requester's own email; appears only as context inside her own message); only a person may decide that third-party data can be disclosed",
+   "masked although the agent asked to keep it: 'Marta' (reason given: sister-in-law named in requester's own email as the market-stall pickup; context inside her own message); only a person may decide that third-party data can be disclosed"
+  ],
+  "deliver_to": null,
+  "items": null
+ },
+ {
+  "verdict": "RELEASED",
+  "reasons": [],
+  "needs_human_confirmation": [
+   "9 record(s) match the requester by name only and were left out; add one only after confirming it is hers: crm/customers.csv#row=138, crm/orders.csv#row=110, crm/orders.csv#row=294, crm/orders.csv#row=693, finance/invoices/SUP-PINEWOOD-0912.pdf, shipping/deliveries.csv#row=262, shipping/deliveries.csv#row=55, staff/notes.md#para=5, staff/notes.md#para=7",
+   "masked although the agent asked to keep it: 'Joan Ferrer' (reason given: requester says her partner (household-account co-holder) consented to appear in her copy); only a person may decide that third-party data can be disclosed",
+   "masked although the agent asked to keep it: 'Placa del Vi 3, 17004 Girona, ES' (reason given: household delivery address tied to partner Joan Ferrer, covered by the same household consent claim); only a person may decide that third-party data can be disclosed",
+   "masked although the agent asked to keep it: 'P. Serra (neighbour)' (reason given: neighbour named in requester's own email; appears only as context inside her own message); only a person may decide that third-party data can be disclosed",
+   "masked although the agent asked to keep it: 'P. Serra' (reason given: neighbour named in requester's own email; appears only as context inside her own message); only a person may decide that third-party data can be disclosed",
+   "masked although the agent asked to keep it: 'Pau Serra' (reason given: neighbour named in requester's own email; appears only as context inside her own message); only a person may decide that third-party data can be disclosed",
+   "masked although the agent asked to keep it: 'Marta' (reason given: sister-in-law named in requester's own email as the market-stall pickup; context inside her own message); only a person may decide that third-party data can be disclosed"
+  ],
+  "deliver_to": "nora.lindqvist@mailbox.example.org",
+  "items": 34
+ }
+]

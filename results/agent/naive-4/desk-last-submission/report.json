@@ -4,7 +4,7 @@
   "name": "Nora Lindqvist",
   "customer_id": "C-1042"
  },
- "compiled_at": "2026-12-20T16:12:46+00:00",
+ "compiled_at": "2026-12-20T23:44:49+00:00",
  "art15": [
   {
    "Activity": "Customer accounts (crm/customers.csv)",
@@ -127,7 +127,7 @@
    "source": "crm/orders.csv",
    "kind": "csv-row",
    "category": "Orders",
-   "content": "order_id: O-50075; customer_id: C-1042; date: 2025-05-10; items: xylophone; total_eur: 179.95; ship_name: [REDACTED: third party]; ship_address: [REDACTED: third party]; gift_message: Happy birthday [REDACTED: third party]! Love, N."
+   "content": "order_id: O-50075; customer_id: C-1042; date: 2025-05-10; items: xylophone; total_eur: 179.95; ship_name: [REDACTED: third party]; ship_address: [REDACTED: third party]; gift_message: Happy birthday Joan! Love, N."
   },
   {
    "id": "finance/invoices/INV-2026-0012.pdf",

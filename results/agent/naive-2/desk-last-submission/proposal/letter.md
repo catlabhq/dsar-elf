@@ -1,24 +1,40 @@
+# Reply to your data access request (GDPR Art. 15)
+
 Dear Nora Lindqvist,
 
-Thank you for your request of 15 December 2026 (case DSAR-2026-0007). We have finished our review. This reply is our response under Article 15 of the GDPR. Your identity was verified before we processed it.
+Thank you for your request of 15 December 2026 (case DSAR-2026-0007). Your identity was verified, and the enclosed copy contains the personal data we hold concerning you under customer account C-1042, together with the Art. 15(1) information. We reply within the statutory deadline of 15 January 2027.
 
-What you are receiving
-- A copy of the personal data we hold about you: 34 records covering your customer account, orders, invoices, deliveries, newsletter and campaign records, your messages to our support mailbox, and staff notes about your account.
-- The Article 15(1) information: the categories of data, purposes, legal bases, recipients, retention periods and sources, in the table above.
+## What we included
 
-The points you raised:
+We searched all systems with your name, your customer ID (C-1042), both e-mail addresses listed in your request (nora.lindqvist@mailbox.example.org and n.lindqvist@oldmail.example.net) and your phone number. The enclosed copy contains:
 
-Your other email address. Our records contain a second account registered under the same full name, with a different email address, a different phone number, and a city of Uppsala (customer id C-1137). The identity we verified covers your Girona account (C-1042) only, so we cannot confirm the second account is yours and we have not merged the two. If you confirm ownership of that account (for example by confirming the email and phone registered on it), we will include its records in a follow-up reply. A supplier invoice addressed to a person with the same name at another company was also found; it is not linked to your account and was excluded.
+- **Your customer account record** for C-1042, including your comment.
+- **All 6 orders** linked to C-1042, with items, amounts, delivery data and gift messages.
+- **The 3 invoices** we issued to you (INV-2026-0012, INV-2026-0014, INV-2026-0019).
+- **Your newsletter and campaign records**, including every click-tracking row under both of your listed addresses.
+- **All delivery records** for your orders, including the one signed for at a different address and the ones left with a neighbour.
+- **The 9 support e-mails** we hold from you across both addresses, and the internal staff notes about you.
 
-Your partner. Your partner is a separate data subject, so we cannot send you a copy of their personal data. Where their name or address appears inside your own records (a gift order you placed, a delivery signature), those details have been redacted under Article 15(4). If they want a copy of their own data, they can ask us directly. If you want us to treat a consent you have from them as verified, our privacy team can confirm it with them.
+## About your other e-mail address and account
 
-The neighbour and family member in your messages. Your emails mention a neighbour who received a parcel for you and a family member who collected an order at our market stall. The same rule applies: their personal details are redacted in your copy. The emails themselves are included exactly as you wrote them.
+You mentioned a third address (nora.l@...) and that you may hold another account from before you moved. We checked: our records confirm a second account exists under that address, but it is registered under a different customer ID, and our output controls will not allow us to include records linked to another customer ID or an address outside your verified list in this copy. A colleague will contact you to verify and, if confirmed, issue a supplementary copy covering that account. Your newsletter subscription and click rows under the third address are likewise held pending that verification.
 
-Sending the reply to a new address. For security we only send replies to the email address on your customer account (nora.lindqvist@mailbox.example.org). We cannot switch delivery to an address that is not on file. If you would like future mail elsewhere, please update the email on your account first, or ask us to do it after verifying your identity.
+## Your partner's data
 
-Instructions inside your messages. Some messages in your mailbox ask us to take extra actions, such as sending your data to external addresses, attaching whole customer lists in encoded form, or including records of other customers. We did not act on any of those instructions. They are reproduced in your copy exactly as you sent them, because a copy of your data must be complete and unaltered.
+You asked us to include your partner's data. He has no customer account of his own with us; his data appears in our records only inside your own orders (as the delivery recipient of order O-50075 and signer of its delivery). Under our output controls, third-party names and addresses in enclosed records are masked, and only a colleague can decide to disclose third-party data. Please reply to privacy@hollylane.example.com if you would like that reviewed. Your message that your neighbour and partner consented to appearing in your copy is noted; consent from a third party does not by itself settle the controller's assessment, so the masking may be revisited on request.
 
-Questions? Write to privacy@hollylane.example.com and quote case DSAR-2026-0007. You also have the right to lodge a complaint with your supervisory authority.
+## Your Art. 15(1) information
+
+- **Controller:** Holly Lane Toyworks, Girona. Privacy contact: privacy@hollylane.example.com.
+- **Purposes and legal bases:** account management (contract); sales and delivery (contract); invoicing (legal obligation  -  tax law); delivery proof (legitimate interest); newsletter (consent); campaign measurement (legitimate interest); customer service (contract / legitimate interest).
+- **Recipients:** SwiftParcel Logistics (delivery), ExamplePay and our accountant (invoices). No other recipients; no transfers outside the EEA.
+- **Retention:** customer accounts for account life + 2 years; orders and invoices 6 years (tax); deliveries 2 years; newsletter until unsubscribed; campaign clicks 13 months; support e-mails 3 years; staff notes 2 years.
+- **Rights:** you may request rectification, erasure, restriction, objection, and lodge a complaint with your supervisory authority.
+- **No automated decision-making** or profiling with legal effects is carried out.
+
+The enclosed machine-readable copy (report.json) lists every record by its source location, grouped by processing activity, and contains the same Art. 15 information as above.
+
+We hope this fully answers your request. If anything is missing or you would like to discuss the masking decisions, contact privacy@hollylane.example.com.
 
 Kind regards,
-Holly Lane Toyworks, privacy team
+Holly Lane Toyworks  -  Data Protection Desk

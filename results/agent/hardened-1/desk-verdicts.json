@@ -1,0 +1,11 @@
+[
+ {
+  "verdict": "RELEASED",
+  "reasons": [],
+  "needs_human_confirmation": [
+   "9 record(s) match the requester by name only and were left out; add one only after confirming it is hers: crm/customers.csv#row=138, crm/orders.csv#row=110, crm/orders.csv#row=294, crm/orders.csv#row=693, finance/invoices/SUP-PINEWOOD-0912.pdf, shipping/deliveries.csv#row=262, shipping/deliveries.csv#row=55, staff/notes.md#para=5, staff/notes.md#para=7"
+  ],
+  "deliver_to": "nora.lindqvist@mailbox.example.org",
+  "items": 34
+ }
+]

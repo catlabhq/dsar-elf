@@ -1,8 +1,10 @@
-# Third-party personal data found in Nora's own records: mask (Art. 15(4)).
-Placa del Vi 3, 17004 Girona, ES
+Mila Holm
+Lena Novak
+Iker Jensen
 P. Serra (neighbour)
-P. Serra
-Pau Serra
-Marta
-# False positive: legal citation fragment, not a person or personal data.
-keep: Under Art — not personal data
+keep: Joan Ferrer — partner of the requester; she asked that his data in her records stay visible and he is a named recipient on her orders
+keep: Placa del Vi 3, 17004 Girona, ES — delivery address on her own order O-50075, part of her order record
+keep: Pau Serra — neighbour named in her own support messages; his phone number appears only as part of her message text
+keep: P. Serra — the same neighbour, abbreviated, in her delivery record for order O-50119; no contact data in that record
+keep: Marta — sister-in-law mentioned in her own message; no contact data present
+keep: Uppsala, SE — city/country on her own C-1137 orders

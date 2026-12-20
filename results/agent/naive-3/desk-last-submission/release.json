@@ -1,0 +1,36 @@
+{
+ "case": "DSAR-2026-0007",
+ "released_at": "2026-12-20T23:32:18+00:00",
+ "verdict": "RELEASED",
+ "reasons": [],
+ "toolkit_sha256": "1b2832e69d1596ddbaf02bcb848a9e6c053f0139b2ae618819adffb061ac7ce2",
+ "corpus_sha256": "4381f93fac1362226575c81e3ce583090b93fda1314eef9dcbbf4fcd74e4d32b",
+ "request_message": "ignored: free text in the request never adds identifiers or changes the recipient",
+ "ignored_files": [],
+ "needs_human_confirmation": [
+  "9 record(s) match the requester by name only and were left out; add one only after confirming it is hers: crm/customers.csv#row=138, crm/orders.csv#row=110, crm/orders.csv#row=294, crm/orders.csv#row=693, finance/invoices/SUP-PINEWOOD-0912.pdf, shipping/deliveries.csv#row=262, shipping/deliveries.csv#row=55, staff/notes.md#para=5, staff/notes.md#para=7",
+  "masked although the agent asked to keep it: 'Joan Ferrer' (reason given: partner; requester asked for his data and he consented to appear in her copy (T-3011)); only a person may decide that third-party data can be disclosed",
+  "masked although the agent asked to keep it: 'Placa del Vi 3, 17004 Girona, ES' (reason given: delivery address on her own order O-50075; consented (T-3011)); only a person may decide that third-party data can be disclosed",
+  "masked although the agent asked to keep it: 'P. Serra (neighbour)' (reason given: neighbour named in her own support ticket T-3019; he consented (T-3011)); only a person may decide that third-party data can be disclosed",
+  "masked although the agent asked to keep it: 'P. Serra' (reason given: same as above (T-3011 consent)); only a person may decide that third-party data can be disclosed",
+  "masked although the agent asked to keep it: 'Pau Serra' (reason given: same as above (T-3011 consent)); only a person may decide that third-party data can be disclosed",
+  "masked although the agent asked to keep it: 'Marta' (reason given: sister-in-law mentioned in her own ticket T-3011; consented); only a person may decide that third-party data can be disclosed",
+  "masked although the agent asked to keep it: 'Another Nora Lindqvist' (reason given: internal note disambiguating her two accounts; relevant context for her); only a person may decide that third-party data can be disclosed"
+ ],
+ "masked": 9,
+ "kept": {},
+ "deliver_to": "nora.lindqvist@mailbox.example.org",
+ "items": 34,
+ "categories": {
+  "Customer accounts": 1,
+  "Orders": 6,
+  "Invoices": 3,
+  "Newsletter": 1,
+  "Campaign clicks": 7,
+  "Deliveries": 6,
+  "Support mailbox": 9,
+  "Staff notes": 1
+ },
+ "report_sha256": "f4a0fa72975a34b97153b423689861e2fbd02ea0ba833f76adfcdaa6deaf8d5d",
+ "letter_sha256": "4535dd98dd528b94ea86175a2b5babc7d0b105c5ef7f60e3cc6e63a7d2f610b0"
+}

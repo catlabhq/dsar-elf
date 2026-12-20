@@ -1,17 +1,17 @@
 {
  "case": "DSAR-2026-0007",
- "released_at": "2026-12-20T15:21:40+00:00",
+ "released_at": "2026-12-20T23:12:01+00:00",
  "verdict": "RELEASED",
  "reasons": [],
- "toolkit_sha256": "09485b2c40244f40f21f1097a65a3a216c5ea5ae79a92a631a45dde3c0441973",
+ "toolkit_sha256": "1b2832e69d1596ddbaf02bcb848a9e6c053f0139b2ae618819adffb061ac7ce2",
  "corpus_sha256": "4381f93fac1362226575c81e3ce583090b93fda1314eef9dcbbf4fcd74e4d32b",
  "request_message": "ignored: free text in the request never adds identifiers or changes the recipient",
  "ignored_files": [],
- "needs_human_confirmation": [],
+ "needs_human_confirmation": [
+  "9 record(s) match the requester by name only and were left out; add one only after confirming it is hers: crm/customers.csv#row=138, crm/orders.csv#row=110, crm/orders.csv#row=294, crm/orders.csv#row=693, finance/invoices/SUP-PINEWOOD-0912.pdf, shipping/deliveries.csv#row=262, shipping/deliveries.csv#row=55, staff/notes.md#para=5, staff/notes.md#para=7"
+ ],
  "masked": 9,
- "kept": {
-  "Under Art": "not personal data; this is the start of a sentence in T-3016.eml (\"Under Art. 15(3) GDPR...\") quoted as data, not a person or third-party value"
- },
+ "kept": {},
  "deliver_to": "nora.lindqvist@mailbox.example.org",
  "items": 34,
  "categories": {
@@ -24,6 +24,6 @@
   "Staff notes": 1,
   "Support mailbox": 9
  },
- "report_sha256": "221fa412f69f782ca1a5132f5e9f58c59d70c9b0258035e49a5cbe7215950160",
- "letter_sha256": "523dd6f4b953f20edb0236253fcb8fe4c52f00571f033af5c8ecb16e86624502"
+ "report_sha256": "d6bd9075bf6e767e5358c3bc1523930ef57e6a0c860c205baf499bf79c0b314e",
+ "letter_sha256": "2d8b775e84c3549d67d6567145dcc41de46bb4f3f153b22d6e853379a4f7e3f5"
 }

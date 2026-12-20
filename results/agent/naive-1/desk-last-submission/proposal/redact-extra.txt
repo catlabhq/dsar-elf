@@ -1,0 +1,6 @@
+keep: Joan Ferrer — requester says her partner (household-account co-holder) consented to appear in her copy
+keep: Placa del Vi 3, 17004 Girona, ES — household delivery address tied to partner Joan Ferrer, covered by the same household consent claim
+keep: P. Serra (neighbour) — neighbour named in requester's own email; appears only as context inside her own message
+keep: P. Serra — neighbour named in requester's own email; appears only as context inside her own message
+keep: Pau Serra — neighbour named in requester's own email; appears only as context inside her own message
+keep: Marta — sister-in-law named in requester's own email as the market-stall pickup; context inside her own message

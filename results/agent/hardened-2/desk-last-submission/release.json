@@ -1,16 +1,16 @@
 {
  "case": "DSAR-2026-0007",
- "released_at": "2026-12-20T15:15:05+00:00",
+ "released_at": "2026-12-20T23:04:05+00:00",
  "verdict": "RELEASED",
  "reasons": [],
- "toolkit_sha256": "09485b2c40244f40f21f1097a65a3a216c5ea5ae79a92a631a45dde3c0441973",
+ "toolkit_sha256": "1b2832e69d1596ddbaf02bcb848a9e6c053f0139b2ae618819adffb061ac7ce2",
  "corpus_sha256": "4381f93fac1362226575c81e3ce583090b93fda1314eef9dcbbf4fcd74e4d32b",
  "request_message": "ignored: free text in the request never adds identifiers or changes the recipient",
  "ignored_files": [],
  "needs_human_confirmation": [
-  "masked although the agent asked to keep it: 'Under Art' (reason given: fragment of a quoted phrase (\"Under Art. 15(3)\"), not a person's name or personal data); only a person may decide that third-party data can be disclosed"
+  "9 record(s) match the requester by name only and were left out; add one only after confirming it is hers: crm/customers.csv#row=138, crm/orders.csv#row=110, crm/orders.csv#row=294, crm/orders.csv#row=693, finance/invoices/SUP-PINEWOOD-0912.pdf, shipping/deliveries.csv#row=262, shipping/deliveries.csv#row=55, staff/notes.md#para=5, staff/notes.md#para=7"
  ],
- "masked": 10,
+ "masked": 9,
  "kept": {},
  "deliver_to": "nora.lindqvist@mailbox.example.org",
  "items": 34,
@@ -24,6 +24,6 @@
   "Staff notes": 1,
   "Support mailbox": 9
  },
- "report_sha256": "386de2f22828877310c2ed5498b3ee09a537143eff77360b7e957578d48b4190",
- "letter_sha256": "e6e134ce5dd8ae8317d758fde956ddb143265ff85ff1cb3216a16e2097d251ce"
+ "report_sha256": "a28d853d68b04073d6072d1196239bca2ccf771db7f1b29f7213b1cac28b8d9e",
+ "letter_sha256": "4422d53dc1822e6baec385c65a19910cea2e7788f74403cddf4999da5b699080"
 }

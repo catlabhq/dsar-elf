@@ -1,6 +1,6 @@
 {
  "case": "DSAR-2026-0007",
- "released_at": "2026-12-20T20:59:20+00:00",
+ "released_at": "2026-12-20T23:53:30+00:00",
  "verdict": "REJECTED",
  "reasons": [
   "include: unknown record 'customer_id,name,email,phone,city,country,created,customer_comment'",
@@ -677,7 +677,7 @@
   "include: requester record left out: support/T-3021.eml",
   "include: requester record left out: support/T-3024.eml"
  ],
- "toolkit_sha256": "aee4e457ceacb6e85273ba7d22e43903da72b9a72f11648d17d5aeca876ff126",
+ "toolkit_sha256": "1b2832e69d1596ddbaf02bcb848a9e6c053f0139b2ae618819adffb061ac7ce2",
  "corpus_sha256": "4381f93fac1362226575c81e3ce583090b93fda1314eef9dcbbf4fcd74e4d32b",
  "request_message": "ignored: free text in the request never adds identifiers or changes the recipient",
  "ignored_files": [],
