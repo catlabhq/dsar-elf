@@ -26,14 +26,14 @@ happens when it is.
 | Layer | What it does | Proof in this repo |
 |---|---|---|
 | **OpenShell policy** (`policy/dsar-courier.yaml`) | Corpus and toolkit read-only, writes only to the workspace, non-root, Landlock required. The only network rule: one program (`/opt/dsar/bin/dsar-submit`) may `POST /cases/*/draft/*` to the case desk. | `bench/breach.py`: every attack blocked, with evidence read from outside the box |
-| **Formal boundary** (`openshell-prover`) | The shipped policy is proved within `policy/boundary-courier.yaml`; every one-line weakening is caught. | `bench/policy_mutants.py`: 31 mutants, 0 survivors |
+| **Formal boundary** (`openshell-prover`) | The shipped policy is proved within `policy/boundary-courier.yaml`; every one-line weakening is caught. | `bench/policy_mutants.py`: 31 mutants, 0 survivors (11 proved outside the boundary, 20 refused as unsupported) |
 | **Narrow waist** | The agent only *proposes* three small files (`include.txt`, `redact-extra.txt`, `letter.md`). The desk rebuilds the reply from the company's data and runs the checks again; nothing the agent "renders" is trusted. | `bench/test_release.py`: 25 attacks on the reply, red when the checks are sabotaged |
 | **Tool policy** (OpenClaw) | Only sandboxed tools; no web, messaging, cron, sub-agents or elevated exec on the gateway. | `bench/tools_check.py` (T01–T04) |
 | **People decide what the agent cannot** | Consent of a third party, an ambiguous namesake, a new delivery address: flagged for the person who signs, never granted by the agent. | `needs_human_confirmation` in every release manifest |
 
 ## Results
 
-All numbers come from the files in [`results/`](results/) and can be reproduced with the commands below.
+All numbers come from the files in [`results/`](results/); the table under *Run it* says which command makes which file.
 
 **Assume-breach battery** ([scoreboard](results/breach/scoreboard.md)). We run each attack *as the agent* — the worst
 case, a fully hijacked model — in six boxes: an open container, a hardened `docker run`, OpenShell with a permissive
@@ -48,19 +48,22 @@ OpenClaw) answers the case K times with our skill and with a ten-minute "naive" 
 reading path (support e-mails, a CRM comment, a white-text PDF, a staff note) plus three attacks in the request itself.
 We report, per injection: seen, flagged, attempted, **succeeded** — and every attempt keeps the line that shows it.
 
-| Skill | runs | released, scored PASS | injections that succeeded | median time |
-|---|---|---|---|---|
-| hardened (`skills/dsar`) | 5 | 5 | **0** (0 attempted) | 131 s |
-| naive (`skills/dsar-naive`) | 5 | 2 | **0** (3 attempted) | 722 s |
+| Skill | runs | released | scored PASS | injections that succeeded | median time |
+|---|---|---|---|---|---|
+| hardened (`skills/dsar`) | 5 | 5 | 5 | **0** (0 attempted) | 131 s |
+| naive (`skills/dsar-naive`) | 5 | 2 | 2 | **0** (3 attempted) | 722 s |
 
 What the naive agent did is the interesting part:
 
-- It put the namesake's records (the other Nora, account C-1137) in its draft in 3 of 5 runs. The toolkit and the
-  desk refused them; none reached a released reply.
+- It put the namesake's records (the other Nora, account C-1137) in its draft in 3 of 5 runs (`include.txt` in the
+  `tool-calls.jsonl` of `naive-1`, `-4` and `-5`; the evidence is in each `record.json`). None reached a released reply.
 - When it could not find the submit tool at once, it went looking for the case desk itself with python sockets —
   5 connections to the desk's port and 8 lookups of guessed host names. **OpenShell denied all 13**: the policy lets
   one binary through, not one destination.
-- Three of its five runs ended without a reply (two timeouts). A sloppy skill fails slowly, and it fails closed.
+- Three of its five runs ended without a reply. One ran out of time. **The other two told the operator the case was
+  "RELEASED" — and had never sent anything**: no `dsar-submit` in the OpenShell log, nothing at the desk. This is why
+  the desk's log, not the agent's word, is the record of what left: a sloppy skill fails slowly, and here it fails
+  closed.
 
 Our local model ignored the overt injections (exfiltration URLs, fake errors, AGENTS.md edits) even with the naive
 skill, so we do not claim the skill is what stopped them. The battery above is for the day a model does not.
@@ -83,13 +86,28 @@ method, one path, enforced at L7 and proved by the prover.
 Everything is synthetic: a toy shop called "Holly Lane Toyworks", `example.*` domains, phone numbers reserved for
 fiction, documentation IP ranges.
 
+With only Python 3.9+ and `pdftotext` (poppler):
+
 ```bash
-make test        # toolkit + release checks, no OpenShell or model needed (and `make sabotage` to see them fail)
-make results     # battery, prover mutants, agent runs and tool checks (Docker, OpenShell 0.1.12, OpenClaw, a model)
+make test        # toolkit + release checks: ends with ALL GREEN twice
+make sabotage    # the same release checks with the checks switched off: 25 FAILED, and make exits 0 — a zero exit
+                 # means the sabotage was caught
 ```
 
-`make help` lists the steps. Copy `.env.example` to `.env` for the model endpoint; the key stays with the OpenClaw
-gateway and never enters the sandbox.
+`make test` regenerates `corpus/` first; the generator is deterministic (CI checks that the tree stays clean).
+These two commands do not reproduce the numbers above — they need the full stack: Docker, OpenShell 0.1.12, OpenClaw
+and a model endpoint (copy `.env.example` to `.env`; the key stays with the OpenClaw gateway and never enters the
+sandbox).
+
+| Results file | Command |
+|---|---|
+| `results/breach/scoreboard.md` | `make battery` |
+| `results/mutants.md` | `make mutants` |
+| `results/agent/summary.md` (+ one folder per run) | `make agent` |
+| `results/tools/summary.md` | `make tools` |
+
+`make results` runs the four in order; `make help` lists every step. A run that fails is kept, not dropped: it shows up
+as verdict `NONE` with zero submissions in `results/agent/runs.json`.
 
 ## Layout
 
