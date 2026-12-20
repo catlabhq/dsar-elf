@@ -104,7 +104,7 @@ if __name__ == "__main__":
     proved = sum(1 for r in rows if "| exceeds_boundary |" in r)
     unsup = sum(1 for r in rows if "| unsupported |" in r)
     summary = (f"{n} mutants: {proved} proved outside the boundary (exceeds_boundary), {unsup} caught but not proved "
-               f"(unsupported: fails CI, not a proof), {len(survivors)} survivors, {len(errors)} invalid; "
+               f"(unsupported: refused, but not a proof), {len(survivors)} survivors, {len(errors)} invalid; "
                f"shipped policies within boundary: {'yes' if not base_bad else 'NO'}")
     a.out.write_text("\n".join(md) + "\n\n" + summary + "\n")
     print("\n" + summary)

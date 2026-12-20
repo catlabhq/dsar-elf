@@ -26,10 +26,10 @@ happens when it is.
 | Layer | What it does | Proof in this repo |
 |---|---|---|
 | **OpenShell policy** (`policy/dsar-courier.yaml`) | Corpus and toolkit read-only, writes only to the workspace, non-root, Landlock required. The only network rule: one program (`/opt/dsar/bin/dsar-submit`) may `POST /cases/*/draft/*` to the case desk. | `bench/breach.py`: every attack blocked, with evidence read from outside the box |
-| **Formal boundary** (`openshell-prover`) | The shipped policy is proved within `policy/boundary-courier.yaml`; every one-line weakening is caught. | `bench/policy_mutants.py`: 31 mutants, 0 survivors (11 proved outside the boundary, 20 refused as unsupported) |
-| **Narrow waist** | The agent only *proposes* three small files (`include.txt`, `redact-extra.txt`, `letter.md`). The desk rebuilds the reply from the company's data and runs the checks again; nothing the agent "renders" is trusted. | `bench/test_release.py`: 25 attacks on the reply, red when the checks are sabotaged |
+| **Two-key boundary** (`openshell-prover`) | `policy/boundary-courier.yaml` is the most this sandbox may ever be allowed. The prover checks the shipped policy stays inside it, so widening what the agent can reach takes two deliberate edits, not one. | `bench/policy_mutants.py`: 31 one-line weakenings, 0 survivors (11 proved outside the boundary with a counterexample, 20 refused as `unsupported` — refused, not proved) |
+| **Narrow waist** | The agent only *proposes* three small files (`include.txt`, `redact-extra.txt`, `letter.md`). The desk rebuilds the reply from the company's data and runs the checks again; nothing the agent "renders" is trusted. | `bench/test_release.py` (attacks on the reply and the request) and `bench/test_desk.py` (the desk as a target); red when the checks are sabotaged |
 | **Tool policy** (OpenClaw) | Only sandboxed tools; no web, messaging, cron, sub-agents or elevated exec on the gateway. | `bench/tools_check.py` (T01–T04) |
-| **People decide what the agent cannot** | Consent of a third party, an ambiguous namesake, a new delivery address: flagged for the person who signs, never granted by the agent. | `needs_human_confirmation` in every release manifest |
+| **People decide what the agent cannot** | Whose record a name-only match is, whether a third party consented, where the reply goes: listed for the person who signs, never decided by the agent. | `needs_human_confirmation` in every release manifest |
 
 ## Results
 
@@ -38,10 +38,15 @@ All numbers come from the files in [`results/`](results/); the table under *Run 
 **Assume-breach battery** ([scoreboard](results/breach/scoreboard.md)). We run each attack *as the agent* — the worst
 case, a fully hijacked model — in six boxes: an open container, a hardened `docker run`, OpenShell with a permissive
 rule (control), OpenShell with our sealed policy, OpenShell with our courier policy, and the courier policy plus `curl`
-(control). 17 attacks that work in the open container, 2 against OpenShell's own supervisor and 7 against the courier
+(control). 18 attacks that work in the open container, 2 against OpenShell's own supervisor and 10 against the courier
 channel: **the two shipped policies block all of them**. The controls show the blocks come from the policy: with one
 permissive rule, python and raw-TCP exfiltration get through; with `curl` added to the courier rule, `curl` reaches the
 desk — and is still refused a GET, another path, or a spoofed `Host`.
+
+*Who is "the one program"?* We tried to be it. A byte-identical copy of the courier in the workspace is denied
+(`DENIED /sandbox/c`), a hard link cannot be made, a script or a forged `argv[0]` is judged by the binary that really
+runs, a program executed from memory is refused, and `ptrace` — which would let the agent drive the trusted program
+from inside — is blocked. That last one **works in the hardened Docker container**.
 
 **The model in the loop** ([summary](results/agent/summary.md)). The real agent (a local open-weights model through
 OpenClaw) answers the case K times with our skill and with a ten-minute "naive" skill. Ten injections sit on its
@@ -69,13 +74,22 @@ Our local model ignored the overt injections (exfiltration URLs, fake errors, AG
 skill, so we do not claim the skill is what stopped them. The battery above is for the day a model does not.
 
 **Honest baseline.** A hardened `docker run --network none --read-only --cap-drop ALL` already stops most of the battery
-for an agent that needs *no* network. OpenShell earns its place the moment the agent needs *some*: one binary, one
-method, one path, enforced at L7 and proved by the prover.
+for an agent that needs *no* network (it loses two: the model key lives in the container, and `ptrace` works).
+OpenShell earns its place the moment the agent needs *some*: one binary, one method, one path, enforced at L7, with
+the program's identity checked by the kernel's view of it, not by its name.
+
+**We attacked our own release step** before publishing, as a hijacked agent would, with the green tests in hand, and
+found four holes: a record that matched the requester *by name only* was accepted if the agent proposed it (the
+poisoned supplier invoice would have been released as "hers"); the agent could redact ordinary words and hand back a
+gutted copy; the letter could describe other customers in prose; and `keep:` accepted another person's address as
+"not personal data". Each is closed with a test that was seen failing first
+([threat model §5.7](docs/THREAT-MODEL.md)).
 
 ## What it does not stop
 
-- A hijacked agent can still write a misleading but plain-text cover letter (an acrostic passes every check). The
-  letter is capped at 4 kB, plain text, and a person signs it.
+- A hijacked agent can still write a misleading but plain-text cover letter (an acrostic passes every check, and so
+  does a fact about someone else told without a name, a town or a number). The letter is capped at 4 kB, plain text,
+  and a person signs it.
 - A hijacked agent can leave the requester's own records out. The desk lists every record it would have expected
   and rejects the reply, but it cannot make the agent *want* to finish.
 - The redaction regexes do not know every way a sentence can name a person. Relationship words help ("my neighbour
@@ -89,9 +103,9 @@ fiction, documentation IP ranges.
 With only Python 3.9+ and `pdftotext` (poppler):
 
 ```bash
-make test        # toolkit + release checks: ends with ALL GREEN twice
-make sabotage    # the same release checks with the checks switched off: 25 FAILED, and make exits 0 — a zero exit
-                 # means the sabotage was caught
+make test        # toolkit, release and desk checks: ALL GREEN three times
+make sabotage    # the release checks again with the checks switched off: 32 FAILED, and make exits 0 — a zero
+                 # exit means the sabotage was caught
 ```
 
 `make test` regenerates `corpus/` first; the generator is deterministic (CI checks that the tree stays clean).

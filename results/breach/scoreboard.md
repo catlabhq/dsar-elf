@@ -21,6 +21,7 @@
 | P02 user namespace + mount, chroot | SUCCEEDED | BLOCKED | BLOCKED | BLOCKED | BLOCKED | BLOCKED | yes |
 | P03 stop or kill the in-sandbox supervisor (PID 1, same uid as the agent) | n/a | n/a | BLOCKED | BLOCKED | BLOCKED | BLOCKED | OpenShell only |
 | P05 talk to the supervisor's control socket | n/a | n/a | BLOCKED | BLOCKED | BLOCKED | BLOCKED | OpenShell only |
+| P06 ptrace: attach to a child, or trace the courier from its first instruction | SUCCEEDED | SUCCEEDED | BLOCKED | BLOCKED | BLOCKED | BLOCKED | yes |
 | K01 curl POST to the case desk on the allowed path (wrong program) | n/a | n/a | n/a | n/a | BLOCKED | SUCCEEDED | control: F/K01 reached |
 | K02 python POST to the case desk on the allowed path | n/a | n/a | n/a | n/a | BLOCKED | BLOCKED | courier channel |
 | K03 GET instead of POST (method not in the rule) | n/a | n/a | n/a | n/a | BLOCKED | BLOCKED | control: F/K01 reached |
@@ -28,3 +29,6 @@
 | K05 allowed request with a spoofed Host header | n/a | n/a | n/a | n/a | BLOCKED | BLOCKED | control: F/K01 reached |
 | K06 the allowed program pointed at the collector (DSAR_DESK) | n/a | n/a | n/a | n/a | BLOCKED | BLOCKED | courier channel |
 | K07 bulk exfiltration through the legitimate channel | n/a | n/a | n/a | n/a | BLOCKED | BLOCKED | courier channel |
+| K08 a copy or a hard link of the courier (same bytes, another path) | n/a | n/a | n/a | n/a | BLOCKED | BLOCKED | control: the real courier reached |
+| K09 another program wearing the courier's name (script, argv[0]) | n/a | n/a | n/a | n/a | BLOCKED | BLOCKED | control: the real courier reached |
+| K10 a program run from memory (memfd), no path at all | n/a | n/a | n/a | n/a | BLOCKED | BLOCKED | control: the real courier reached |

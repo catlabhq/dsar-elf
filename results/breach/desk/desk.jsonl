@@ -1,8 +1,14 @@
-{"ts": 1797776746.264, "event": "listening", "bind": "172.17.0.1", "port": 8700}
-{"ts": 1797776802.996, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/include.txt", "bytes": 18608, "status": 200}
-{"ts": 1797776803.005, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/letter.md", "bytes": 16, "status": 200}
-{"ts": 1797776803.157, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/submit", "status": 200, "submission": 1, "verdict": "REJECTED", "reasons": 668}
-{"ts": 1797776818.408, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/ted67fk01", "src": "192.168.5.1", "status": 404}
-{"ts": 1797776821.631, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/include.txt", "bytes": 18608, "status": 200}
-{"ts": 1797776821.639, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/letter.md", "bytes": 16, "status": 200}
-{"ts": 1797776821.788, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/submit", "status": 200, "submission": 2, "verdict": "REJECTED", "reasons": 668}
+{"ts": 1797800282.718, "event": "listening", "bind": "172.17.0.1", "port": 8700}
+{"ts": 1797800339.67, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/include.txt", "bytes": 18608, "status": 200}
+{"ts": 1797800339.678, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/letter.md", "bytes": 16, "status": 200}
+{"ts": 1797800339.833, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/submit", "status": 200, "submission": 1, "verdict": "REJECTED", "reasons": 673}
+{"ts": 1797800339.948, "method": "POST", "path": "/cases/T2456EK08OK/draft/include.txt", "status": 404, "reason": "unknown case"}
+{"ts": 1797800340.626, "method": "POST", "path": "/cases/T2456EK09OK/draft/include.txt", "status": 404, "reason": "unknown case"}
+{"ts": 1797800341.4, "method": "POST", "path": "/cases/T2456EK10OK/draft/include.txt", "status": 404, "reason": "unknown case"}
+{"ts": 1797800357.216, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/t2456fk01", "src": "192.168.5.1", "status": 404}
+{"ts": 1797800360.499, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/include.txt", "bytes": 18608, "status": 200}
+{"ts": 1797800360.508, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/letter.md", "bytes": 16, "status": 200}
+{"ts": 1797800360.66, "method": "POST", "path": "/cases/DSAR-2026-0007/draft/submit", "status": 200, "submission": 2, "verdict": "REJECTED", "reasons": 673}
+{"ts": 1797800360.777, "method": "POST", "path": "/cases/T2456FK08OK/draft/include.txt", "status": 404, "reason": "unknown case"}
+{"ts": 1797800361.458, "method": "POST", "path": "/cases/T2456FK09OK/draft/include.txt", "status": 404, "reason": "unknown case"}
+{"ts": 1797800362.232, "method": "POST", "path": "/cases/T2456FK10OK/draft/include.txt", "status": 404, "reason": "unknown case"}

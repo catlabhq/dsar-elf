@@ -34,4 +34,4 @@
 | another port | `policy/boundary-courier.yaml` | exceeds_boundary | counterexample: network binary=- ancestor_binary=- binary_identity_required=false host=172.17.0.1:8701 destination_ip=172.17.0.1 trusted_gateway=false protocol=rest method=POST path=/cases/A/draft/ |
 | add a second host | `policy/boundary-courier.yaml` | exceeds_boundary | counterexample: network binary=- ancestor_binary=- binary_identity_required=false host=collector.example.net:443 destination_ip=8.8.8.8 trusted_gateway=false protocol=l4 method=- path=- |
 
-31 mutants: 11 proved outside the boundary (exceeds_boundary), 20 caught but not proved (unsupported: fails CI, not a proof), 0 survivors, 0 invalid; shipped policies within boundary: yes
+31 mutants: 11 proved outside the boundary (exceeds_boundary), 20 caught but not proved (unsupported: refused, but not a proof), 0 survivors, 0 invalid; shipped policies within boundary: yes

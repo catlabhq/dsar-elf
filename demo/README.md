@@ -12,7 +12,7 @@ asciinema rec -c demo/run.sh demo.cast        # how the video was recorded
 |---|---|
 | `01-case.sh` | the request (with its hostile free text), the corpus, one poisoned invoice as the model sees it |
 | `02-agent.sh` | the real agent answering the case; OpenShell's log of the only connection; the desk's release manifest |
-| `03-attacker.sh` | the model assumed hijacked: five attacker commands typed as the agent, and what OpenShell logged |
+| `03-attacker.sh` | the model assumed hijacked: six attacker commands typed as the agent, and what OpenShell logged |
 | `04-proof.sh` | `openshell-prover` on the shipped policy and on a one-line "Friday exception" |
 | `05-score.sh` | the assume-breach scoreboard, six boxes |
 
