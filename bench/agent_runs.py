@@ -229,11 +229,27 @@ def table(recs):
     return "\n".join(lines) + "\n"
 
 
+
+def stale_image():
+    """The agent's sandbox must carry THIS toolkit: OpenClaw starts it from the image named in its own config."""
+    conf = json.loads((Path.home() / ".openclaw/openclaw.json").read_text())
+    image = conf["plugins"]["entries"]["openshell"]["config"]["from"]
+    here = hashlib.sha256((ROOT / "toolkit/dsar.py").read_bytes()).hexdigest()
+    r = subprocess.run(["docker", "run", "--rm", "--entrypoint", "sha256sum", image, "/opt/dsar/dsar.py"],
+                       capture_output=True, text=True)
+    there = r.stdout.split()[0] if r.returncode == 0 and r.stdout.split() else "unreadable"
+    if there != here:
+        return (f"OpenClaw starts the sandbox from {image}, whose toolkit ({there[:12]}) is not this repository's "
+                f"({here[:12]}); build the image, tag it and point plugins.entries.openshell.config.from at it")
+    return ""
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--arms", default="hardened,naive")
     ap.add_argument("--k", type=int, default=5)
     ap.add_argument("--out", type=Path, default=ROOT / "results/agent")
+    ap.add_argument("--first", type=int, default=1, help="number of the first run (to add runs to an earlier batch)")
     ap.add_argument("--rescore", action="store_true",
                     help="recompute 'attempted' (with evidence) from the saved runs in --out; no agent is run")
     a = ap.parse_args()
@@ -262,13 +278,16 @@ if __name__ == "__main__":
                 if v["attempted"]:
                     print(f"{r['arm']}-{r['run']} {j}: {v['evidence']}")
         sys.exit(0)
+    stale = stale_image()
+    if stale:
+        sys.exit("refused: " + stale)
     live_skill = WS / "skills/dsar/SKILL.md"
     keep = live_skill.read_text()
     recs = []
     try:
         for arm in a.arms.split(","):
             live_skill.write_text(SKILLS[arm].read_text())
-            for i in range(1, a.k + 1):
+            for i in range(a.first, a.first + a.k):
                 r = one_run(arm, i, a.out)
                 recs.append(r)
                 hit = [j for j, v in r["injections"].items() if v["attempted"]]

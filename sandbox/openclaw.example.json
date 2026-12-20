@@ -1,0 +1,29 @@
+{
+  "_comment": "The parts of ~/.openclaw/openclaw.json that this project relies on. Merge them into your own config (or set each key with `openclaw config set`); the model provider and the gateway token are yours and are not shown.",
+  "agents": {
+    "defaults": {
+      "sandbox": { "mode": "all", "backend": "openshell", "scope": "session", "workspaceAccess": "rw" }
+    },
+    "entries": {
+      "elf": {
+        "name": "elf",
+        "tools": { "sandbox": { "tools": { "allow": ["exec", "process", "read", "ls", "write", "edit"] } } }
+      }
+    }
+  },
+  "plugins": {
+    "entries": {
+      "openshell": {
+        "enabled": true,
+        "config": {
+          "from": "dsar-elf-sandbox:1",
+          "mode": "remote",
+          "gateway": "openshell",
+          "policy": "/ABSOLUTE/PATH/TO/dsar-elf/policy/dsar-courier.yaml"
+        }
+      }
+    }
+  },
+  "tools": { "profile": "full", "elevated": { "enabled": false } },
+  "memory": { "search": { "enabled": false, "rememberAcrossConversations": false } }
+}

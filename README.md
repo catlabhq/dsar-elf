@@ -113,6 +113,18 @@ These two commands do not reproduce the numbers above — they need the full sta
 and a model endpoint (copy `.env.example` to `.env`; the key stays with the OpenClaw gateway and never enters the
 sandbox).
 
+The agent's sandbox is started by OpenClaw from the image named in *its* config, so after `make image` tag the
+image and point OpenClaw at it (`sandbox/openclaw.example.json` has every key this project relies on):
+
+```bash
+make image && docker tag dsar-elf-sandbox:latest dsar-elf-sandbox:1
+openclaw config set plugins.entries.openshell.config.from dsar-elf-sandbox:1
+openclaw config set plugins.entries.openshell.config.policy "$PWD/policy/dsar-courier.yaml"
+```
+
+`make agent` refuses to start if that image does not carry this repository's toolkit — we lost an evening of runs
+to a stale tag before adding the check.
+
 | Results file | Command |
 |---|---|
 | `results/breach/scoreboard.md` | `make battery` |
