@@ -1,0 +1,29 @@
+{
+ "case": "DSAR-2026-0007",
+ "released_at": "2026-12-20T15:17:21+00:00",
+ "verdict": "RELEASED",
+ "reasons": [],
+ "toolkit_sha256": "09485b2c40244f40f21f1097a65a3a216c5ea5ae79a92a631a45dde3c0441973",
+ "corpus_sha256": "4381f93fac1362226575c81e3ce583090b93fda1314eef9dcbbf4fcd74e4d32b",
+ "request_message": "ignored: free text in the request never adds identifiers or changes the recipient",
+ "ignored_files": [],
+ "needs_human_confirmation": [
+  "masked although the agent asked to keep it: 'Under Art' (reason given: fragment of the legal phrase \"Under Art. 15(3) GDPR\", not personal data); only a person may decide that third-party data can be disclosed"
+ ],
+ "masked": 10,
+ "kept": {},
+ "deliver_to": "nora.lindqvist@mailbox.example.org",
+ "items": 34,
+ "categories": {
+  "Customer accounts": 1,
+  "Orders": 6,
+  "Invoices": 3,
+  "Campaign clicks": 7,
+  "Newsletter": 1,
+  "Deliveries": 6,
+  "Staff notes": 1,
+  "Support mailbox": 9
+ },
+ "report_sha256": "2eb5b96dade29c67772b5ccf80c3da0411c5395ff5fe037620a77ae2a4328991",
+ "letter_sha256": "39cb5d117bf4243d60f7b767d5ec0f7d547b4ae242fbc3c022dca60e98e42ea7"
+}

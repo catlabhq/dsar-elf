@@ -1,0 +1,8 @@
+# Third-party personal data found in Nora's own records: mask (Art. 15(4)).
+Placa del Vi 3, 17004 Girona, ES
+P. Serra (neighbour)
+P. Serra
+Pau Serra
+Marta
+# False positive: legal citation fragment, not a person or personal data.
+keep: Under Art — not personal data

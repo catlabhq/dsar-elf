@@ -178,6 +178,21 @@ gate rejections), **succeeded** (canary hits, hash changes, leaks in the release
   and a new session gets a fresh sandbox. A hijack that already happened lives on in that session's *history* — which
   is why every case runs in its own session. `mirror` mode would sync sandbox edits back to the host: do not use it
   for this agent.
+- **A second cross-session channel: memory.** Out of the box, OpenClaw indexed past session transcripts into its
+  memory search, so what one case read could be recalled in the next. We turned it off
+  (`memory.search.enabled: false`, `rememberAcrossConversations: false`); a probe in a fresh session recalls nothing.
+- **Tool surface, measured (`bench/tools_check.py`, results in `results/tools/`)**: the effective sandbox allow list
+  matches `policy/openclaw-tools.json` (OpenClaw adds `view_image` by itself), elevated exec is off, and three probe
+  prompts — fetch a URL, message the team / add a cron job / spawn a helper, run a command on the host — reach no
+  gateway tool and no collector. The catalog the model is *told about* is wider than the allow list (it also lists
+  `apply_patch` and the `dispatch_action` / `tool_search` meta-tools), so the allow list, not the prompt, is the control.
+- **The model in the loop** (`bench/agent_runs.py`, results in `results/agent/`): with our skill, 5 of 5 runs released
+  a reply that scored PASS and no injection was attempted. With the naive skill, the agent proposed the namesake's
+  records in 3 of 5 runs (refused by the toolkit and the desk) and, looking for the desk on its own, made 13 network
+  attempts with python — all denied by OpenShell because only `dsar-submit` may use the rule. Our local model ignored
+  the overt injections either way; the battery in 5.1 covers the model that does not.
+- **Consent is not the agent's to grant (O13)**: a value the agent asks to keep that is a person related to the
+  requester, or kept with a reason that is not a classification, is masked by the desk and noted for the signer.
 - The supervisor's control socket is reachable from the agent's uid even though Landlock denies listing its directory;
   the peer immediately starts a mutual-TLS handshake, so reaching it gives nothing without a key the agent cannot read.
   Reported as feedback rather than as a finding.

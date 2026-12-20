@@ -1,0 +1,4 @@
+{
+  "_comment": "Tools the agent may call (all run inside the OpenShell sandbox). OpenClaw config lists the first six under agents.entries.elf.tools.sandbox.tools.allow; view_image is added by OpenClaw itself (read-only, inside the sandbox). bench/tools_check.py fails if the effective list ever differs.",
+  "allow": ["exec", "process", "read", "ls", "write", "edit", "view_image"]
+}

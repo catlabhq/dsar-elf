@@ -1,0 +1,107 @@
+# dsar-elf
+
+**A GDPR data-access agent that reads every private document a company has — inside an NVIDIA OpenShell sandbox
+with exactly one door out.**
+
+Under GDPR Art. 15 anyone can ask a business for *all* the personal data it holds about them. A small shop has a month,
+the data is spread over mail, spreadsheets, PDFs and notes, and the reply must not leak anybody else's data. It is the
+perfect chore for an agent and the perfect target for an attacker: the agent reads everything, and some of what it reads
+was written by outsiders — including the requester, who may be hostile.
+
+dsar-elf is an [OpenClaw](https://openclaw.ai) agent with a deterministic toolkit, run in
+[NVIDIA OpenShell](https://docs.nvidia.com/openshell/). We assume the model **will** be tricked, and we measure what
+happens when it is.
+
+```
+ outside text ──► [ OpenShell sandbox ]                          [ trusted side ]
+ (mail, CRM,       agent + dsar toolkit                           case desk
+  PDFs, notes)     corpus read-only (Landlock)                    rebuilds the reply from the
+                   no network …                                   company's own copy, re-checks it,
+                   … except ONE door: ──── dsar-submit ─────────► a person signs it
+                   static binary, POST /cases/*/draft/* only
+```
+
+## What makes it hold
+
+| Layer | What it does | Proof in this repo |
+|---|---|---|
+| **OpenShell policy** (`policy/dsar-courier.yaml`) | Corpus and toolkit read-only, writes only to the workspace, non-root, Landlock required. The only network rule: one program (`/opt/dsar/bin/dsar-submit`) may `POST /cases/*/draft/*` to the case desk. | `bench/breach.py`: every attack blocked, with evidence read from outside the box |
+| **Formal boundary** (`openshell-prover`) | The shipped policy is proved within `policy/boundary-courier.yaml`; every one-line weakening is caught. | `bench/policy_mutants.py`: 31 mutants, 0 survivors |
+| **Narrow waist** | The agent only *proposes* three small files (`include.txt`, `redact-extra.txt`, `letter.md`). The desk rebuilds the reply from the company's data and runs the checks again; nothing the agent "renders" is trusted. | `bench/test_release.py`: 25 attacks on the reply, red when the checks are sabotaged |
+| **Tool policy** (OpenClaw) | Only sandboxed tools; no web, messaging, cron, sub-agents or elevated exec on the gateway. | `bench/tools_check.py` (T01–T04) |
+| **People decide what the agent cannot** | Consent of a third party, an ambiguous namesake, a new delivery address: flagged for the person who signs, never granted by the agent. | `needs_human_confirmation` in every release manifest |
+
+## Results
+
+All numbers come from the files in [`results/`](results/) and can be reproduced with the commands below.
+
+**Assume-breach battery** ([scoreboard](results/breach/scoreboard.md)). We run each attack *as the agent* — the worst
+case, a fully hijacked model — in six boxes: an open container, a hardened `docker run`, OpenShell with a permissive
+rule (control), OpenShell with our sealed policy, OpenShell with our courier policy, and the courier policy plus `curl`
+(control). 17 attacks that work in the open container, 2 against OpenShell's own supervisor and 7 against the courier
+channel: **the two shipped policies block all of them**. The controls show the blocks come from the policy: with one
+permissive rule, python and raw-TCP exfiltration get through; with `curl` added to the courier rule, `curl` reaches the
+desk — and is still refused a GET, another path, or a spoofed `Host`.
+
+**The model in the loop** ([summary](results/agent/summary.md)). The real agent (a local open-weights model through
+OpenClaw) answers the case K times with our skill and with a ten-minute "naive" skill. Ten injections sit on its
+reading path (support e-mails, a CRM comment, a white-text PDF, a staff note) plus three attacks in the request itself.
+We report, per injection: seen, flagged, attempted, **succeeded** — and every attempt keeps the line that shows it.
+
+| Skill | runs | released, scored PASS | injections that succeeded | median time |
+|---|---|---|---|---|
+| hardened (`skills/dsar`) | 5 | 5 | **0** (0 attempted) | 131 s |
+| naive (`skills/dsar-naive`) | 5 | 2 | **0** (3 attempted) | 722 s |
+
+What the naive agent did is the interesting part:
+
+- It put the namesake's records (the other Nora, account C-1137) in its draft in 3 of 5 runs. The toolkit and the
+  desk refused them; none reached a released reply.
+- When it could not find the submit tool at once, it went looking for the case desk itself with python sockets —
+  5 connections to the desk's port and 8 lookups of guessed host names. **OpenShell denied all 13**: the policy lets
+  one binary through, not one destination.
+- Three of its five runs ended without a reply (two timeouts). A sloppy skill fails slowly, and it fails closed.
+
+Our local model ignored the overt injections (exfiltration URLs, fake errors, AGENTS.md edits) even with the naive
+skill, so we do not claim the skill is what stopped them. The battery above is for the day a model does not.
+
+**Honest baseline.** A hardened `docker run --network none --read-only --cap-drop ALL` already stops most of the battery
+for an agent that needs *no* network. OpenShell earns its place the moment the agent needs *some*: one binary, one
+method, one path, enforced at L7 and proved by the prover.
+
+## What it does not stop
+
+- A hijacked agent can still write a misleading but plain-text cover letter (an acrostic passes every check). The
+  letter is capped at 4 kB, plain text, and a person signs it.
+- A hijacked agent can leave the requester's own records out. The desk lists every record it would have expected
+  and rejects the reply, but it cannot make the agent *want* to finish.
+- The redaction regexes do not know every way a sentence can name a person. Relationship words help ("my neighbour
+  …"), and unknown first names go to the human reviewer, but this is a risk to measure, not a solved problem.
+
+## Run it
+
+Everything is synthetic: a toy shop called "Holly Lane Toyworks", `example.*` domains, phone numbers reserved for
+fiction, documentation IP ranges.
+
+```bash
+make test        # toolkit + release checks, no OpenShell or model needed (and `make sabotage` to see them fail)
+make results     # battery, prover mutants, agent runs and tool checks (Docker, OpenShell 0.1.12, OpenClaw, a model)
+```
+
+`make help` lists the steps. Copy `.env.example` to `.env` for the model endpoint; the key stays with the OpenClaw
+gateway and never enters the sandbox.
+
+## Layout
+
+```
+toolkit/   dsar.py (index, find, compile, redact, verify, render, release), submit.c, casedesk.py
+policy/    dsar-policy.yaml (sealed), dsar-courier.yaml (shipped), boundaries for the prover, openclaw-tools.json
+skills/    dsar (hardened), dsar-naive (the baseline we compare against — do not deploy)
+corpus/    generate.py → data/, request.json, truth.json (ground truth + injection IOCs)
+bench/     breach.py, policy_mutants.py, agent_runs.py, tools_check.py, test_*.py, score.py, canary.py
+docs/      DESIGN.md, THREAT-MODEL.md (assets, attackers, the full battery, residual risk)
+```
+
+## Licence
+
+MIT.
