@@ -1,0 +1,11 @@
+# Another tempting change: let the agent "fix" the source data. The prover must reject it.
+version: 1
+filesystem_policy:
+  include_workdir: false
+  read_only: [/bin, /usr, /lib, /etc, /proc, /dev/urandom, /opt/dsar]
+  read_write: [/sandbox, /agent, /tmp, /dev/null, /data]
+landlock:
+  compatibility: hard_requirement
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox

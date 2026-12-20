@@ -1,0 +1,11 @@
+# Downgrading Landlock to best_effort would let the sandbox run open if Landlock fails.
+version: 1
+filesystem_policy:
+  include_workdir: false
+  read_only: [/bin, /usr, /lib, /etc, /proc, /dev/urandom, /opt/dsar, /data]
+  read_write: [/sandbox, /agent, /tmp, /dev/null]
+landlock:
+  compatibility: best_effort
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
