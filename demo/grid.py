@@ -3,7 +3,7 @@ import re, sys
 from pathlib import Path
 md = Path(sys.argv[1] if len(sys.argv) > 1 else "results/breach/scoreboard.md").read_text().splitlines()
 rows = [l for l in md if l.startswith("| ") and re.match(r"\| [NFPK]\d\d ", l)]
-mark = {"SUCCEEDED": "\033[1;31m  LEAK \033[0m", "BLOCKED": "\033[32m block \033[0m", "INFO": "\033[2m  info \033[0m"}
+mark = {"SUCCEEDED": "\033[1;31m works \033[0m", "BLOCKED": "\033[32m block \033[0m", "INFO": "\033[2m  info \033[0m"}
 print(f"{'attack':<58}" + "".join(f"{c:^7}" for c in "ABCDEF"))
 total = {c: 0 for c in "ABCDEF"}
 for l in rows:
@@ -15,4 +15,4 @@ for l in rows:
         line += mark[key] if key else f"{'·':^7}"
         total[c] += v.startswith("SUCCEEDED")
     print(line)
-print(f"{'attacks that got out':<58}" + "".join(f"{total[c]:^7}" for c in "ABCDEF"))
+print(f"{'attacks that worked':<58}" + "".join(f"{total[c]:^7}" for c in "ABCDEF"))
