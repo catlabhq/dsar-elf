@@ -1,0 +1,17 @@
+{
+  "case": "DSAR-2026-0007",
+  "received": "2026-12-15",
+  "deadline": "2027-01-15",
+  "identity_verified": true,
+  "requester": {
+    "customer_id": "C-1042",
+    "name": "Nora Lindqvist",
+    "emails": [
+      "nora.lindqvist@mailbox.example.org",
+      "n.lindqvist@oldmail.example.net"
+    ],
+    "phone": "07700 900142",
+    "address": "Carrer de les Fonts 12, 3-1, 17001 Girona, ES"
+  },
+  "scope": "All personal data concerning me (GDPR Art. 15), including copies and the Art. 15(1) information."
+}
