@@ -16,4 +16,6 @@ asciinema rec -c demo/run.sh demo.cast        # how the video was recorded
 | `04-proof.sh` | `openshell-prover` on the shipped policy and on a one-line "Friday exception" |
 | `05-score.sh` | the assume-breach scoreboard, six boxes |
 
+The published video shows the recorded output in larger type, with the waiting cut out and captions and diagrams added.
+
 Output is passed through a filter that replaces the operator's user name, host name and home folder.
