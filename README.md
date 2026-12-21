@@ -11,6 +11,9 @@ dsar-elf is an [OpenClaw](https://openclaw.ai) agent plus a deterministic toolki
 [NVIDIA OpenShell](https://docs.nvidia.com/openshell/). We assume the model will be tricked some day, and we measure
 what happens then.
 
+There is a [three-minute video](https://youtu.be/L48gKD-hJBI) with a real run and the attacks (no sound, captions on
+screen).
+
 ```
  outside text ──► [ OpenShell sandbox ]                          [ trusted side ]
  (mail, CRM,       agent + dsar toolkit                           case desk
