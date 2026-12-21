@@ -20,6 +20,7 @@ ocsf()  { grep -E 'OCSF' | grep -E '(NET|HTTP):[A-Z]+ .*(ALLOWED|DENIED)' | sed 
             -e 's/^.*\] ((NET|HTTP):)/\1/' -e 's/ \[(policy|http_event_kind|engine)[^]]*\]//g' -e 's/\[MED\] |\[INFO\] //' \
             -e 's/ \[reason:transparent_tcp_policy_denied\]/  (no rule for this program and place)/' | clean; }
 export -f clean ocsf
-# the scenes that talk to the case desk start it if it is not running
-need_desk() { docker ps --format '{{.Names}}' | grep -qx dsar-desk || bin/desk.sh up >/dev/null; bin/desk.sh reopen >/dev/null; }
+# the scenes that talk to the case desk (re)start it on THIS scene's case folder: one left running may watch another
+need_desk() { bin/desk.sh up >/dev/null; bin/desk.sh reopen >/dev/null; }
+hold() { sleep "$PACE"; sleep "$PACE"; }         # a screen the viewer has to read
 export CASE DESK_HOST DESK_CASES OUTSIDE
