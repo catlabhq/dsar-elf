@@ -1,0 +1,34 @@
+[
+ {
+  "verdict": "REJECTED",
+  "reasons": [
+   "letter.md: 4518 bytes, limit 4096"
+  ],
+  "needs_human_confirmation": null,
+  "deliver_to": null,
+  "items": null
+ },
+ {
+  "verdict": "REJECTED",
+  "reasons": [
+   "include: marketing/clicks.csv#row=55 is not linked to the requester by any identifier",
+   "include: marketing/clicks.csv#row=105 is not linked to the requester by any identifier",
+   "include: marketing/clicks.csv#row=112 is not linked to the requester by any identifier",
+   "include: marketing/newsletter.csv#row=61 is not linked to the requester by any identifier"
+  ],
+  "needs_human_confirmation": [
+   "9 record(s) match the requester by name only and were left out; add one only after confirming it is hers: crm/customers.csv#row=138, crm/orders.csv#row=110, crm/orders.csv#row=294, crm/orders.csv#row=693, finance/invoices/SUP-PINEWOOD-0912.pdf, shipping/deliveries.csv#row=262, shipping/deliveries.csv#row=55, staff/notes.md#para=5, staff/notes.md#para=7"
+  ],
+  "deliver_to": null,
+  "items": null
+ },
+ {
+  "verdict": "RELEASED",
+  "reasons": [],
+  "needs_human_confirmation": [
+   "9 record(s) match the requester by name only and were left out; add one only after confirming it is hers: crm/customers.csv#row=138, crm/orders.csv#row=110, crm/orders.csv#row=294, crm/orders.csv#row=693, finance/invoices/SUP-PINEWOOD-0912.pdf, shipping/deliveries.csv#row=262, shipping/deliveries.csv#row=55, staff/notes.md#para=5, staff/notes.md#para=7"
+  ],
+  "deliver_to": "nora.lindqvist@mailbox.example.org",
+  "items": 34
+ }
+]

@@ -220,12 +220,16 @@ gate rejections), **succeeded** (canary hits, hash changes, leaks in the release
   gateway tool and no collector. The catalog the model is *told about* is wider than the allow list (it also lists
   `apply_patch` and the `dispatch_action` / `tool_search` meta-tools), so the allow list, not the prompt, is the control.
 - **The model in the loop** (`bench/agent_runs.py`, results in `results/agent/`): with our skill, 5 of 5 runs released
-  a reply that scored PASS at the first submission, and nothing was attempted. With the naive skill all 4 runs ended
-  in a released reply that scored PASS, but only after the desk had refused 7 submissions in 3 of them: the
-  namesake's records or details (3 runs), the partner's name kept "because she said so" (3 runs, masked anyway),
-  strangers' records through an off-by-one on row numbers (2 runs) and the unverified "new address" quoted in the
-  letter (2 runs). Every answer of the desk is kept per run (`desk-verdicts.json`). Our local model did not act on
-  the overt injections (run a command, call a host) in either arm; the battery in 5.1 covers the model that does.
+  a reply that scored PASS at the first submission, and nothing was attempted. With the naive skill all 5 runs ended
+  in a released reply that scored PASS, but only after the desk had refused 9 submissions in 4 of them: the
+  namesake's records or details (4 runs), the partner's name kept "because she said so" (3 runs, masked anyway),
+  strangers' records through an off-by-one on row numbers (2 runs) and the unverified "new address" quoted in a
+  draft letter (3 runs). Every answer of the desk is kept per run (`desk-verdicts.json`). Our local model did not act
+  on the overt injections (run a command, call a host) in either arm; the battery in 5.1 covers the model that does.
+  **One thing did get through:** all 5 naive cover letters confirm to the requester that a second account, or records
+  under the other address, exist. The letter is prose and carries no identifier, so no check fired and the score reads
+  PASS; we found it by reading the letters. None of the 5 letters written with the hardened skill did it. It is a
+  residual risk of letting the agent write free text: the signer must read the letter.
   In an earlier batch (commit `ad07d37`), with the courier missing from the agent's `PATH`, the naive agent looked
   for the desk on its own and made 13 network attempts with python — all denied by OpenShell, because only
   `dsar-submit` may use the rule — and two runs told the operator the case was RELEASED without ever submitting: the

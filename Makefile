@@ -12,6 +12,7 @@ test: corpus     ## toolkit + release tests (no OpenShell or model needed)
 	$(PY) -B bench/test_toolkit.py
 	$(PY) -B bench/test_release.py
 	$(PY) -B bench/test_desk.py
+	$(PY) -B bench/test_detector.py
 
 sabotage:        ## the same release tests with the checks switched off: they must go red
 	! $(PY) -B bench/test_release.py --sabotage
