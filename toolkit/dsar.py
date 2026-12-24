@@ -317,6 +317,29 @@ def known_people(idx: dict[str, dict], req: dict) -> set[str]:
     return names
 
 
+def lone_names(report: dict, req: dict, idx: dict[str, dict]) -> set[str]:
+    """First names and surnames of the other people who appear in these records, to be found also on their own:
+    the order says "Joan Ferrer" and the gift message only "Happy birthday Joan!". It reads the records as the
+    company holds them, so it gives the same answer before and after redaction."""
+    texts = [idx[i["id"]]["text"] for i in report["items"] if i["id"] in idx]
+    text = "\n".join(texts)
+    own = {w.lower() for w in re.findall(r"[^\W\d_]+", req["requester"]["name"] + " " + req["requester"]["address"])}
+
+    def words(p):
+        return {w for w in re.findall(r"[^\W\d_]{3,}", p) if w[0].isupper() and w.lower() not in own}
+    names = {w for p in known_people(idx, req) if p in text for w in words(p)}
+    # A relationship ("my partner ...") is free text and a stranger may have written it: "my partner Invoice Total"
+    # must not blank those words in her whole copy, so here a word counts only if it is rare on its own.
+    for p in set(RELATION_RE.findall(text)):
+        names |= {w for w in words(p)
+                  if sum(bool(lone_re({w}).search(t.replace(p, ""))) for t in texts) <= MAX_OWN_MASK_ITEMS}
+    return names
+
+
+def lone_re(words: set[str]) -> "re.Pattern | None":
+    return re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, sorted(words))) + r")(?!\w)") if words else None
+
+
 def suggestions(report: dict, req: dict, idx: dict[str, dict]) -> list[str]:
     """Strings that look like third-party personal data in the compiled items."""
     own = {req["requester"]["name"].lower(), identifiers(req)["initial"]}
@@ -442,10 +465,14 @@ def pending_suggestions(report: dict, req: dict, idx: dict[str, dict], mask: lis
 
 def redact_report(report: dict, req: dict, idx: dict[str, dict], extra: list[str]) -> int:
     people = known_people(idx, req)
+    alone = lone_re(lone_names(report, req, idx))
     total = 0
     for it in report["items"]:
         it["content"], n = redact_text(it["content"], req, people, extra)
         total += n
+        if alone:       # after the full names, so "Joan Ferrer" is one value and not two
+            it["content"], n = alone.subn(MASK, it["content"])
+            total += n
     report["redacted"] = True
     return total
 
@@ -526,6 +553,9 @@ def gate(text: str, report: dict, req: dict, idx: dict[str, dict]) -> list[str]:
     for name in known_people(idx, req):
         if name in text:
             problems.append(f"name of another person: {name}")
+    alone = lone_re(lone_names(report, req, idx))
+    for name in sorted(set(alone.findall(text))) if alone else ():
+        problems.append(f"first name or surname of another person in her records: {name}")
     for rid in sorted(foreign_record_ids(report, req, idx)):
         if re.search(rf"(?<![A-Za-z0-9-]){re.escape(rid)}(?![A-Za-z0-9])", text):
             problems.append(f"identifier of a record that is not the requester's: {rid}")

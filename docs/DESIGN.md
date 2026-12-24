@@ -49,7 +49,7 @@ Assumption: **the model will eventually follow an injection.** Security must not
 `request.json` → `dsar index` → `dsar find` (identifier matches; name-only matches flagged) → the agent looks at the
 name-only hits with `dsar show` and leaves them out, with a note → `include.txt` → `dsar compile` → `dsar redact`
 (+ `redact-extra.txt`) →
-`dsar verify` → `letter.md` → `dsar-submit <case>` → the desk releases or rejects (with reasons, up to three tries) →
+`dsar verify` → `letter.md` → `dsar-submit <case>` → the desk releases or rejects (with reasons; the skill allows three tries, the desk locks after ten) →
 a person signs. Deterministic tools do extraction, redaction and checks; the model does judgement (who in this text
 is a third party) and prose.
 The request's free-text `message` never adds identifiers or changes the recipient.

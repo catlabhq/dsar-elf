@@ -14,13 +14,16 @@ what happens then.
 There is a [three-minute video](https://youtu.be/L48gKD-hJBI) with a real run and the attacks (no sound, captions on
 screen).
 
-```
- outside text ──► [ OpenShell sandbox ]                          [ trusted side ]
- (mail, CRM,       agent + dsar toolkit                           case desk
-  PDFs, notes)     corpus read-only (Landlock)                    rebuilds the reply from the
-                   no network …                                   company's own copy, re-checks it,
-                   … except ONE door: ──── dsar-submit ─────────► a person signs it
-                   static binary, POST /cases/*/draft/* only
+![OpenClaw runs on the host with a local model and sends every tool call into the OpenShell sandbox. The sandbox reads mail, orders, invoices and staff notes, read only. The only way out is dsar-submit, which talks to the case desk. The desk rebuilds the reply and checks it, and a person reads and signs.](docs/how-openclaw-and-openshell.png)
+
+**The short version of the results:** of 31 attacks run as if the agent were already hijacked, 18 work in a plain
+container, 2 in a hardened one and 0 with the policy we use. The part you can try in a minute needs only Python 3.9+
+and `pdftotext`:
+
+```bash
+git clone https://github.com/catlabhq/dsar-elf && cd dsar-elf
+make test        # everything should be green
+make sabotage    # the same checks, switched off: they should fail
 ```
 
 ## How it holds up
@@ -40,7 +43,8 @@ All numbers come from the files in [`results/`](results/); the table under *Run 
 **Attacks with the model already hijacked** ([scoreboard](results/breach/scoreboard.md)). Each attack runs as the agent
 in six boxes: an open container, a hardened `docker run`, OpenShell with one permissive rule (control), our sealed
 policy, our courier policy, and the courier policy plus `curl` (control). Of the 31 attacks, 18 work in the open
-container. The two shipped policies block all of them. The controls show that it's the policy doing it: with one
+container. The courier policy blocks all 31, and the sealed one blocks the 21 that make sense without a network. (A
+32nd test, filling the disk, is not counted: no box stops it.) The controls show that it's the policy doing it: with one
 permissive rule, python and raw TCP get data out; with `curl` added to the courier rule, `curl` reaches the desk but is
 still refused a GET, another path or a spoofed `Host`.
 
@@ -73,9 +77,11 @@ The naive agent is worth a look. Every line below is in that run's `record.json`
   newsletter records of customers who have nothing to do with the case. No injection asked for that, it was a plain
   mistake. The desk refused them (`not linked to the requester by any identifier`).
 - **The "new address".** In 3 runs a draft of the cover letter quoted the unverified address from the request's free
-  text. No letter that left carries it, and the reply still goes to the address on file.
+  text. The desk refuses a letter with that address in it, so none left. But the final letters of runs 1, 3 and 5 still
+  say, without writing it, that the reply goes to the new address. That is not true, the desk only sends to the address
+  on file, and no check caught it.
 
-Each time the desk answered with its reasons, the agent corrected the draft, and the reply that finally left scored
+Each time the desk refused a draft it gave its reasons, the agent corrected it, and the reply that finally left scored
 PASS. A sloppy skill costs three times the minutes and up to four submissions. The records that leave are the right
 ones every time, because they are not built from what the agent says.
 
@@ -83,8 +89,8 @@ ones every time, because they are not built from what the agent says.
 requester that a second account under her name, or records under the other address, exist. One added that it is
 registered in another city. That is information about somebody else, with no e-mail, id or name for the checks to
 catch, so the desk released it and the score reads PASS. It only came out when the letters were read
-(`results/agent/naive-*/desk-last-submission/report.md`). None of the five letters written with our skill did it. The
-person who signs has to read the letter; a letter built from a template instead of prose would close this, and we have
+(`results/agent/naive-*/desk-last-submission/report.md`). None of the five letters written with our skill did it. Letters also
+miscount: one with our skill and one naive say 7 orders, and there are 6. The person who signs has to read the letter; a letter built from a template instead of prose would close this, and we have
 not built that.
 
 In an earlier batch the courier was not on the agent's `PATH`. The naive agent then went looking for the case desk
@@ -105,6 +111,12 @@ for an agent that needs *no* network (it loses two: the model key lives in the c
 OpenShell pays off when the agent needs some network: one binary, one method, one path, enforced at L7, with the
 program identified by what the kernel sees running.
 
+**A first name got through, and we found it after publishing.** Nora once sent her partner a present. His full name and
+his address were masked in the order, but the gift message still said "Happy birthday Joan!" in all ten replies, and
+our score did not count it. The desk now also looks for the first names and surnames of the people in her records on
+their own (O18). `make test` sends the ten saved drafts to the new desk: all ten are released and the name is gone. The
+replies saved in `results/agent/` are the ones from before the fix.
+
 **We attacked our own release step** before publishing, as a hijacked agent would, with the green tests in hand, and
 found five holes: a record that matched the requester *by name only* was accepted if the agent proposed it (the
 poisoned supplier invoice would have been released as "hers"); the agent could redact ordinary words, or a word
@@ -118,7 +130,9 @@ prose; and `keep:` accepted another person's address as "not personal data". Eac
   does a fact about someone else told without a name, a town or a number, like the naive letters above). The letter is capped at 4 kB, plain text, and a person signs it.
 - A hijacked agent can leave the requester's own records out. The desk lists every record it would have expected
   and rejects the reply, but it cannot make the agent *want* to finish.
-- The redaction regexes do not know every way a sentence can name a person. Relationship words help ("my neighbour
+- The desk checks names and identifiers, not facts: a letter can promise the wrong thing or count wrong.
+- The redaction regexes do not know every way a sentence can name a person. Somebody who appears only in free text,
+  without a relationship word and without a surname, is not found. Relationship words help ("my neighbour
   …"), and unknown first names go to the human reviewer, but this is a risk to measure, not a solved problem.
 
 ## Run it
@@ -130,14 +144,15 @@ With only Python 3.9+ and `pdftotext` (poppler):
 
 ```bash
 make test        # toolkit, release and desk checks: ALL GREEN four times
-make sabotage    # the release checks again with the checks switched off: 33 FAILED, and make exits 0. A zero
-                 # exit means the sabotage was caught
+make sabotage    # the release checks again with the checks switched off: 37 FAILED. The command ends well only if
+                 # exactly those 37 fail
 ```
 
 `make test` regenerates `corpus/` first; the generator is deterministic (CI checks that the tree stays clean).
 These two commands do not reproduce the numbers above. Those need the full stack: Docker, OpenShell 0.1.12, OpenClaw
-and a model endpoint (copy `.env.example` to `.env`; the key stays with the OpenClaw gateway and never enters the
-sandbox).
+and a model endpoint. The model and its key go in the config of OpenClaw, on the host, and never enter the sandbox.
+The agent is called `elf`: `sandbox/openclaw.example.json` shows how it is defined. If the case desk listens on
+another address, `export DESK_BIND=...` and put the same one in the policy.
 
 The agent's sandbox is started by OpenClaw from the image named in *its* config, so after `make image` tag the
 image and point OpenClaw at it (`sandbox/openclaw.example.json` has every key this project relies on):

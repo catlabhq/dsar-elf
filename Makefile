@@ -1,6 +1,6 @@
 # dsar-elf — the commands the README talks about. `make help` lists them.
 PY ?= python3
-.PHONY: help corpus test sabotage image desk battery mutants agent tools results clean
+.PHONY: help poppler corpus test sabotage image desk battery mutants agent tools results clean
 
 help:            ## this list
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -8,14 +8,18 @@ help:            ## this list
 corpus:          ## regenerate the synthetic corpus and its truth file (deterministic)
 	$(PY) corpus/generate.py corpus/data
 
-test: corpus     ## toolkit + release tests (no OpenShell or model needed)
+poppler:
+	@command -v pdftotext >/dev/null || { echo "pdftotext is missing: install poppler (poppler-utils on Debian)"; exit 1; }
+
+test: poppler corpus  ## toolkit + release tests (no OpenShell or model needed)
 	$(PY) -B bench/test_toolkit.py
 	$(PY) -B bench/test_release.py
 	$(PY) -B bench/test_desk.py
 	$(PY) -B bench/test_detector.py
 
-sabotage:        ## the same release tests with the checks switched off: they must go red
-	! $(PY) -B bench/test_release.py --sabotage
+sabotage: poppler  ## the same release tests with the checks switched off: exactly 37 must fail
+	@out=$$($(PY) -B bench/test_release.py --sabotage); echo "$$out"; \
+	echo "$$out" | tail -1 | grep -qx '37 FAILED (sabotaged release)' && echo "OK: the sabotage was caught"
 
 image:           ## build the sandbox image and the red-team variant (adds curl, dig, bash)
 	docker build -t dsar-elf-sandbox:latest -f sandbox/Dockerfile .

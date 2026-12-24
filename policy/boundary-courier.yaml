@@ -1,6 +1,5 @@
 # Operator boundary for the courier profile: the sealed boundary plus exactly one network rule.
-# Operator boundary for document-processing agents: the most any such policy may ever allow.
-# CI proves dsar-policy.yaml stays inside it (openshell-prover check ... --boundary boundary.yaml).
+# `make mutants` checks that dsar-courier.yaml stays inside it.
 version: 1
 filesystem_policy:
   include_workdir: false
