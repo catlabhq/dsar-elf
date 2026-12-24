@@ -11,7 +11,7 @@ dsar-elf is an [OpenClaw](https://openclaw.ai) agent plus a deterministic toolki
 [NVIDIA OpenShell](https://docs.nvidia.com/openshell/). We assume the model will be tricked some day, and we measure
 what happens then.
 
-There is a [three-minute video](https://youtu.be/L48gKD-hJBI) with a real run and the attacks (no sound, captions on
+There is a [three-minute video](https://youtu.be/nVo5T-YACwY) with a real run and the attacks (no sound, captions on
 screen).
 
 ![OpenClaw runs on the host with a local model and sends every tool call into the OpenShell sandbox. The sandbox reads mail, orders, invoices and staff notes, read only. The only way out is dsar-submit, which talks to the case desk. The desk rebuilds the reply and checks it, and a person reads and signs.](docs/how-openclaw-and-openshell.png)
