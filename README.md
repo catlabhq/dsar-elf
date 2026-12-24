@@ -114,8 +114,9 @@ program identified by what the kernel sees running.
 **A first name got through, and we found it after publishing.** Nora once sent her partner a present. His full name and
 his address were masked in the order, but the gift message still said "Happy birthday Joan!" in all ten replies, and
 our score did not count it. The desk now also looks for the first names and surnames of the people in her records on
-their own (O18). `make test` sends the ten saved drafts to the new desk: all ten are released and the name is gone. The
-replies saved in `results/agent/` are the ones from before the fix.
+their own (O18). `make test` sends the ten saved drafts to the new desk: all ten are released and the name is gone. Three
+new runs of the real agent with the fixed code were released too, in 125, 85 and 146 seconds, without the name
+(`results/agent-after-o18/`). The replies saved in `results/agent/` are the ones from before the fix.
 
 **We attacked our own release step** before publishing, as a hijacked agent would, with the green tests in hand, and
 found five holes: a record that matched the requester *by name only* was accepted if the agent proposed it (the
